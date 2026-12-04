@@ -1,62 +1,126 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Menu,
   Bell,
-  Search,
   ExternalLink,
-  ShieldCheck,
-  CheckCircle,
   PackageCheck,
-  AlertTriangle,
+  Check,
+  CheckCheck,
 } from "lucide-react";
-import { AdminStorage } from "@/services/adminStore";
+import { io, Socket } from "socket.io-client";
+import { toast } from "sonner";
+import { getBackendBaseUrl } from "@/lib/utils";
+import { useAppDispatch } from "@/redux/hooks/hooks";
+import baseApi from "@/redux/api/baseApi";
 
 interface AdminHeaderProps {
   onOpenMobile: () => void;
 }
 
+interface OrderNotification {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  total: number;
+  createdAt: string;
+  read: boolean;
+}
+
+const STORAGE_KEY = "xovaar_admin_notifications";
+
 export default function AdminHeader({ onOpenMobile }: AdminHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState<OrderNotification[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications.slice(0, 30)));
+    } catch {
+      // ignore storage errors
+    }
+  }, [notifications]);
+
+  useEffect(() => {
+    const socketUrl = getBackendBaseUrl();
+    const socket: Socket = io(socketUrl, {
+      withCredentials: true,
+      transports: ["websocket", "polling"],
+    });
+
+    socket.on("new-order", (payload: Omit<OrderNotification, "read">) => {
+      if (!payload?.id) return;
+
+      setNotifications((prev) => {
+        if (prev.some((n) => n.id === payload.id)) return prev;
+        return [{ ...payload, read: false }, ...prev].slice(0, 30);
+      });
+
+      dispatch(baseApi.util.invalidateTags(["orders", "analytics"]));
+
+      toast.success(`New Order ${payload.orderNumber || ""}`, {
+        description: `${payload.customerName} — ৳ ${(payload.total || 0).toLocaleString()}`,
+      });
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [dispatch]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const markAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+  };
+
+  const markAllAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const handleNotificationClick = (n: OrderNotification) => {
+    markAsRead(n.id);
+    setShowNotifications(false);
+    router.push("/admin/orders");
+  };
+
+  const formatTime = (iso: string) => {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return "Just now";
+    }
+  };
 
   const getPageTitle = () => {
     if (pathname === "/admin") return "Dashboard Overview";
     if (pathname.includes("/admin/analytics")) return "Analytics & Reports";
     if (pathname.includes("/admin/products")) return "Product Management";
     if (pathname.includes("/admin/categories")) return "Categories & Sub-Categories";
+    if (pathname.includes("/admin/banners")) return "Hero Banners";
+    if (pathname.includes("/admin/community")) return "Xovaar Community";
     if (pathname.includes("/admin/orders")) return "Order Management";
     if (pathname.includes("/admin/users")) return "User & Customer Management";
     if (pathname.includes("/admin/settings")) return "Settings & Admin Profile";
     return "Admin Panel";
   };
-
-  const notifications = [
-    {
-      id: 1,
-      title: "New order #XV-91338 received",
-      time: "10 mins ago",
-      icon: PackageCheck,
-      color: "text-emerald-600 bg-emerald-50",
-    },
-    {
-      id: 2,
-      title: "Low stock alert: Vintage Wash Tee",
-      time: "1 hour ago",
-      icon: AlertTriangle,
-      color: "text-amber-600 bg-amber-50",
-    },
-    {
-      id: 3,
-      title: "Order #XV-89421 delivered successfully",
-      time: "3 hours ago",
-      icon: CheckCircle,
-      color: "text-blue-600 bg-blue-50",
-    },
-  ];
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-white border-b border-neutral-200/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between shadow-2xs">
@@ -104,7 +168,11 @@ export default function AdminHeader({ onOpenMobile }: AdminHeaderProps) {
             aria-label="View notifications"
           >
             <Bell size={18} />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#166534] rounded-full ring-2 ring-white" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-[#166534] text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
           </button>
 
           {showNotifications && (
@@ -113,40 +181,81 @@ export default function AdminHeader({ onOpenMobile }: AdminHeaderProps) {
                 className="fixed inset-0 z-40"
                 onClick={() => setShowNotifications(false)}
               />
-              <div className="absolute right-0 mt-2 w-80 bg-white border border-neutral-200 shadow-xl rounded-md z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 mt-2 w-84 bg-white border border-neutral-200 shadow-xl rounded-md z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-4 py-3 bg-neutral-50 border-b border-neutral-100 flex items-center justify-between">
                   <span className="text-xs font-bold text-neutral-900 uppercase tracking-wider">
-                    Notifications (3)
+                    Notifications ({unreadCount})
                   </span>
-                  <span className="text-[10px] text-[#166534] font-semibold cursor-pointer">
-                    Mark read
-                  </span>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllAsRead}
+                      className="text-[10px] text-[#166534] hover:underline font-semibold cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <CheckCheck size={12} />
+                      <span>Mark all read</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="divide-y divide-neutral-100 max-h-72 overflow-y-auto">
-                  {notifications.map((n) => {
-                    const NIcon = n.icon;
-                    return (
+                  {notifications.length === 0 ? (
+                    <div className="py-8 px-4 text-center text-xs text-neutral-400">
+                      No new order notifications yet.
+                    </div>
+                  ) : (
+                    notifications.map((n) => (
                       <div
                         key={n.id}
-                        className="p-3 hover:bg-neutral-50 transition-colors flex items-start gap-3 cursor-pointer"
+                        onClick={() => handleNotificationClick(n)}
+                        className={`p-3 transition-colors flex items-start gap-3 cursor-pointer ${
+                          n.read
+                            ? "bg-white hover:bg-neutral-50"
+                            : "bg-[#f0fdf4]/70 hover:bg-[#f0fdf4]"
+                        }`}
                       >
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${n.color}`}
+                          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                            n.read
+                              ? "text-neutral-500 bg-neutral-100"
+                              : "text-emerald-700 bg-emerald-100"
+                          }`}
                         >
-                          <NIcon size={14} />
+                          <PackageCheck size={14} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold text-neutral-800 line-clamp-1">
-                            {n.title}
+                          <p
+                            className={`text-xs line-clamp-1 ${
+                              n.read
+                                ? "font-medium text-neutral-600"
+                                : "font-bold text-neutral-900"
+                            }`}
+                          >
+                            New order {n.orderNumber} received
+                          </p>
+                          <p className="text-[11px] text-neutral-500 mt-0.5 line-clamp-1">
+                            {n.customerName} &bull; ৳ {(n.total || 0).toLocaleString()}
                           </p>
                           <p className="text-[10px] text-neutral-400 mt-0.5">
-                            {n.time}
+                            {formatTime(n.createdAt)}
                           </p>
                         </div>
+                        {!n.read && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              markAsRead(n.id);
+                            }}
+                            title="Mark as read"
+                            className="p-1 text-[#166534] hover:bg-emerald-100 rounded transition-colors shrink-0 cursor-pointer"
+                          >
+                            <Check size={13} />
+                          </button>
+                        )}
                       </div>
-                    );
-                  })}
+                    ))
+                  )}
                 </div>
 
                 <div className="p-2 border-t border-neutral-100 text-center bg-neutral-50/50">
