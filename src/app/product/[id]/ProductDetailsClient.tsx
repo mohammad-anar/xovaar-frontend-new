@@ -7,9 +7,8 @@ import { useRouter } from "next/navigation";
 import {
   ProductItem,
   useGetProductByIdQuery,
-  DEFAULT_NEW_ARRIVALS,
 } from "@/redux/service/product/productApi";
-import { AdminStorage } from "@/services/adminStore";
+import ProductDetailSkeleton from "@/components/skeleton/ProductDetailSkeleton";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks/hooks";
 import { addToCart, closeCart } from "@/redux/features/cart";
 import { toggleWishlist } from "@/redux/features/wishlist";
@@ -29,27 +28,9 @@ import { toast } from "sonner";
 export default function ProductDetailsClient({ productId }: { productId: string }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { data: apiData } = useGetProductByIdQuery(productId);
+  const { data: apiData, isLoading } = useGetProductByIdQuery(productId);
 
-  // Fallback to default product if backend is not yet populated
-  const [product, setProduct] = useState<ProductItem>(() => {
-    return (
-      apiData?.data ||
-      DEFAULT_NEW_ARRIVALS.find((p) => p.id === productId || p.slug === productId) ||
-      DEFAULT_NEW_ARRIVALS[0]
-    );
-  });
-
-  useEffect(() => {
-    if (apiData?.data) {
-      setProduct(apiData.data);
-    } else if (typeof window !== "undefined") {
-      const stored = AdminStorage.getProducts().find((p) => p.id === productId);
-      if (stored) {
-        setProduct(stored);
-      }
-    }
-  }, [apiData, productId]);
+  const product: ProductItem | null = apiData?.data || null;
 
   const rawGallery =
     product?.images && product?.images.length > 0
@@ -123,6 +104,7 @@ export default function ProductDetailsClient({ productId }: { productId: string 
       : null;
 
   const handleAddToCart = () => {
+    if (!product) return;
     dispatch(
       addToCart({
         id: product?.id,
@@ -140,6 +122,7 @@ export default function ProductDetailsClient({ productId }: { productId: string 
   };
 
   const handleBuyNow = () => {
+    if (!product) return;
     dispatch(
       addToCart({
         id: product?.id,
@@ -156,12 +139,34 @@ export default function ProductDetailsClient({ productId }: { productId: string 
   };
 
   const handleToggleWishlist = () => {
+    if (!product) return;
     dispatch(toggleWishlist(product));
     toast.message(
       isWishlisted ? "Removed from wishlist" : "Saved to wishlist",
       { description: product?.title }
     );
   };
+
+  if (isLoading) {
+    return <ProductDetailSkeleton />;
+  }
+
+  if (!product) {
+    return (
+      <div className="w-full bg-white py-20 px-4 text-center">
+        <h2 className="text-xl font-bold text-neutral-900">Product not found</h2>
+        <p className="text-sm text-neutral-500 mt-2 mb-6">
+          The product you are looking for may have been removed or is unavailable.
+        </p>
+        <Link
+          href="/shop"
+          className="inline-block bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider px-6 py-3"
+        >
+          Back to Shop
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full bg-white py-6 sm:py-8 px-4 sm:px-6 lg:px-12 select-none">

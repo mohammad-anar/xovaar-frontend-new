@@ -1,37 +1,23 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  DEFAULT_NEW_ARRIVALS,
   ProductItem,
   useGetNewArrivalsQuery,
 } from "@/redux/service/product/productApi";
-import { AdminStorage } from "@/services/adminStore";
+import { ProductCardSkeleton } from "@/components/skeleton";
 import { getImageUrl } from "@/lib/utils";
 
 export default function BestSalesSlider() {
-  const { data: apiData } = useGetNewArrivalsQuery();
-  const [products, setProducts] = useState<ProductItem[]>(DEFAULT_NEW_ARRIVALS);
+  const { data: apiData, isLoading } = useGetNewArrivalsQuery();
+  const products: ProductItem[] = Array.isArray(apiData?.data) ? apiData.data : [];
   const [isPaused, setIsPaused] = useState(false);
 
-  useEffect(() => {
-    if (apiData?.data && apiData.data.length > 0) {
-      setProducts(apiData.data);
-    } else {
-      setProducts(AdminStorage.getProducts());
-    }
-  }, [apiData]);
-
-  // Use active products; repeat items to make continuous, seamless loop
-  const displayProducts = products.length > 0 ? products : DEFAULT_NEW_ARRIVALS;
-  const loopProducts = [
-    ...displayProducts,
-    ...displayProducts,
-    ...displayProducts,
-  ];
+  const loopProducts =
+    products.length > 0 ? [...products, ...products, ...products] : [];
 
   return (
     <section className="w-full bg-[#fbfbfa] py-8 md:py-12 border-b border-neutral-200/80 overflow-hidden select-none">
@@ -80,21 +66,36 @@ export default function BestSalesSlider() {
       </motion.div>
 
       {/* Infinite Card Slider Area - Moving Right to Left Very Slowly */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, delay: 0.15 }}
-        className="relative w-full overflow-hidden"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-      >
-        <div
-          className={`cards-slider-track items-stretch gap-4 sm:gap-6 px-4 ${isPaused ? "paused" : ""
-            }`}
+      {isLoading ? (
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex gap-4 sm:gap-6 overflow-hidden">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="w-[240px] sm:w-[270px] md:w-[285px] shrink-0">
+                <ProductCardSkeleton />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : loopProducts.length === 0 ? (
+        <p className="text-center text-xs text-neutral-500 py-8">
+          No new arrivals available yet.
+        </p>
+      ) : (
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+          className="relative w-full overflow-hidden"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
         >
+          <div
+            className={`cards-slider-track items-stretch gap-4 sm:gap-6 px-4 ${isPaused ? "paused" : ""
+              }`}
+          >
           {loopProducts.map((product, idx) => {
             const primaryImage = getImageUrl(product?.imageUrl || product?.images?.[0] || "/products/product-1.jpg");
             const secondaryImage = getImageUrl(
@@ -176,8 +177,9 @@ export default function BestSalesSlider() {
               </Link>
             );
           })}
-        </div>
-      </motion.div>
+          </div>
+        </motion.div>
+      )}
     </section>
   );
 }

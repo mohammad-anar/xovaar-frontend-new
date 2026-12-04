@@ -26,12 +26,6 @@ import SendOtpModal from "@/components/auth/SendOtpModal";
 import ResetPasswordModal from "@/components/auth/ResetPasswordModal";
 import { toast } from "sonner";
 
-const DEFAULT_CATEGORIES = [
-  { id: "drop-shoulder", label: "DROP-SHOULDER T-SHIRTS", href: "/shop?sub=drop-shoulder" },
-  { id: "sweat-shirts", label: "SWEAT SHIRTS", href: "/shop?sub=sweat" },
-  { id: "hoodies", label: "HOODIES", href: "/shop?sub=hoodie" },
-];
-
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -59,7 +53,7 @@ export default function Navbar() {
           label: cat.label || cat.name || "",
           href: cat.href || `/shop?category=${encodeURIComponent(cat.slug || cat.name || "")}`,
         }))
-      : DEFAULT_CATEGORIES;
+      : [];
 
   const categories = rawCategories.filter(
     (cat) =>

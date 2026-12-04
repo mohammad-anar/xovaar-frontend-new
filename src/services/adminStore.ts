@@ -1,5 +1,5 @@
 // Client-side persistent data management for Admin Dashboard
-import { DEFAULT_NEW_ARRIVALS, ProductItem } from "@/redux/service/product/productApi";
+import { ProductItem } from "@/redux/service/product/productApi";
 
 export interface AdminCategory {
   id: string;
@@ -351,28 +351,16 @@ const KEYS = {
 export const AdminStorage = {
   // PRODUCTS
   getProducts(): ProductItem[] {
-    if (typeof window === "undefined") return DEFAULT_NEW_ARRIVALS;
+    if (typeof window === "undefined") return [];
     try {
       const stored = localStorage.getItem(KEYS.PRODUCTS);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (
-          Array.isArray(parsed) &&
-          parsed.some(
-            (p: ProductItem) =>
-              p.imageUrl?.includes("unsplash") ||
-              p.images?.some((img) => img?.includes("unsplash"))
-          )
-        ) {
-          localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(DEFAULT_NEW_ARRIVALS));
-          return DEFAULT_NEW_ARRIVALS;
-        }
-        return parsed;
+        return Array.isArray(parsed) ? parsed : [];
       }
-      localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(DEFAULT_NEW_ARRIVALS));
-      return DEFAULT_NEW_ARRIVALS;
+      return [];
     } catch {
-      return DEFAULT_NEW_ARRIVALS;
+      return [];
     }
   },
 

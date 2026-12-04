@@ -8,7 +8,6 @@ import HeroLensModal from "./HeroLensModal";
 import WaterRippleCursor from "./WaterRippleCursor";
 import {
   useGetHeroSlidesQuery,
-  DEFAULT_HERO_SLIDES,
   HeroBannerSlide,
 } from "@/redux/service/banner/bannerApi";
 import { ChevronLeft, ChevronRight, Search, ZoomIn, MoveRight } from "lucide-react";
@@ -16,11 +15,10 @@ import { getImageUrl } from "@/lib/utils";
 
 export default function HeroSection() {
   const router = useRouter();
-  const { data: apiSlides } = useGetHeroSlidesQuery();
-  const slides: HeroBannerSlide[] =
-    Array.isArray(apiSlides?.data) && apiSlides.data.length > 0
-      ? apiSlides.data
-      : DEFAULT_HERO_SLIDES;
+  const { data: apiSlides, isLoading } = useGetHeroSlidesQuery();
+  const slides: HeroBannerSlide[] = Array.isArray(apiSlides?.data)
+    ? apiSlides.data
+    : [];
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [lensSlide, setLensSlide] = useState<HeroBannerSlide | null>(null);
@@ -49,7 +47,7 @@ export default function HeroSection() {
     return () => clearInterval(interval);
   }, [hasMultipleSlides, isPaused, nextSlide]);
 
-  const currentSlide = slides[currentIndex] || slides[0] || DEFAULT_HERO_SLIDES[0];
+  const currentSlide = slides[currentIndex] || slides[0];
   const isLeftAligned =
     currentSlide?.align === "left" ||
     (currentSlide?.align === undefined && currentIndex % 2 === 1);
@@ -69,6 +67,29 @@ export default function HeroSection() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+        <div className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] bg-neutral-200 animate-pulse flex flex-col justify-end p-6 sm:p-12 lg:p-16">
+          <div className="max-w-xl space-y-3">
+            <div className="h-8 sm:h-12 w-3/4 bg-neutral-300 rounded-xs" />
+            <div className="h-4 sm:h-5 w-1/2 bg-neutral-300 rounded-xs" />
+            <div className="h-10 w-36 bg-neutral-300 rounded-xs mt-4" />
+          </div>
+        </div>
+        <BottomTicker />
+      </section>
+    );
+  }
+
+  if (slides.length === 0) {
+    return (
+      <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+        <BottomTicker />
+      </section>
+    );
+  }
+
   return (
     <section
       onMouseEnter={() => setIsPaused(true)}
@@ -84,7 +105,30 @@ export default function HeroSection() {
         >
           {slides.map((slide, index) => {
             const isActive = index === currentIndex;
-            return (
+            if (isLoading) {
+    return (
+      <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+        <div className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] bg-neutral-200 animate-pulse flex flex-col justify-end p-6 sm:p-12 lg:p-16">
+          <div className="max-w-xl space-y-3">
+            <div className="h-8 sm:h-12 w-3/4 bg-neutral-300 rounded-xs" />
+            <div className="h-4 sm:h-5 w-1/2 bg-neutral-300 rounded-xs" />
+            <div className="h-10 w-36 bg-neutral-300 rounded-xs mt-4" />
+          </div>
+        </div>
+        <BottomTicker />
+      </section>
+    );
+  }
+
+  if (slides.length === 0) {
+    return (
+      <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+        <BottomTicker />
+      </section>
+    );
+  }
+
+  return (
               <div
                 key={slide.id}
                 className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"

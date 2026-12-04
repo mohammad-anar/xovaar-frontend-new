@@ -5,10 +5,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   useGetProductsQuery,
-  DEFAULT_NEW_ARRIVALS,
   ProductItem,
 } from "@/redux/service/product/productApi";
-import { AdminStorage } from "@/services/adminStore";
 import ProductCard from "@/components/products/ProductCard";
 import { ProductGridSkeleton } from "@/components/skeleton";
 import { Search, ArrowUpDown, ChevronRight, X } from "lucide-react";
@@ -31,16 +29,8 @@ export default function ShopContent() {
     sort: sortBy !== "default" ? sortBy : undefined,
   });
 
-  // Client-side fallback computation for seamless offline/mock mode
   const filteredProducts = useMemo(() => {
-    if (apiData?.data && apiData.data.length > 0) {
-      return apiData.data;
-    }
-
-    let list: ProductItem[] =
-      typeof window !== "undefined"
-        ? [...AdminStorage.getProducts()]
-        : [...DEFAULT_NEW_ARRIVALS];
+    let list: ProductItem[] = Array.isArray(apiData?.data) ? [...apiData.data] : [];
 
     if (subParam) {
       const cleanSub = subParam.toLowerCase().replace(/[\s-_]/g, "");
