@@ -27,6 +27,8 @@ import {
 } from "@/redux/service/banner/bannerApi";
 import { useGetProductsQuery } from "@/redux/service/product/productApi";
 import { getImageUrl } from "@/lib/utils";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { toast } from "sonner";
 
 export default function AdminBannersPage() {
   const { data: bannersResponse, isLoading, refetch } = useGetAllBannersAdminQuery();
@@ -42,6 +44,7 @@ export default function AdminBannersPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<HeroBannerSlide | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   // Form State
   const [title, setTitle] = useState("");
@@ -144,13 +147,19 @@ export default function AdminBannersPage() {
     }
   };
 
-  const handleDelete = async (id: string, bannerTitle: string) => {
-    if (!confirm(`Are you sure you want to delete banner "${bannerTitle}"?`)) return;
+  const handleDelete = (id: string, bannerTitle: string) => {
+    setDeleteTarget({ id, title: bannerTitle });
+  };
+
+  const confirmDeleteBanner = async () => {
+    if (!deleteTarget || isDeleting) return;
     try {
-      await deleteBanner(id).unwrap();
+      await deleteBanner(deleteTarget.id).unwrap();
+      toast.success("Banner deleted successfully");
+      setDeleteTarget(null);
       refetch();
     } catch (err: any) {
-      alert(err?.data?.message || "Failed to delete banner");
+      toast.error(err?.data?.message || "Failed to delete banner");
     }
   };
 
@@ -160,9 +169,10 @@ export default function AdminBannersPage() {
         id: banner.id,
         isActive: !banner.isActive,
       }).unwrap();
+      toast.success(`Banner marked as ${!banner.isActive ? "Active" : "Inactive"}`);
       refetch();
     } catch (err: any) {
-      alert("Failed to toggle status");
+      toast.error("Failed to toggle status");
     }
   };
 
@@ -511,6 +521,16 @@ export default function AdminBannersPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        variant="dark"
+        title="Delete Hero Banner?"
+        description={`Are you sure you want to permanently delete banner "${deleteTarget?.title || ""}"?`}
+        isLoading={isDeleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteBanner}
+      />
     </div>
   );
 }

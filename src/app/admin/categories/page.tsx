@@ -19,6 +19,8 @@ import {
   useDeleteCategoryMutation,
   CategoryItem,
 } from "@/redux/service/category/categoryApi";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { toast } from "sonner";
 
 export default function AdminCategoriesPage() {
   const { data: categoryResponse, isLoading, refetch } = useGetCategoriesQuery();
@@ -30,6 +32,7 @@ export default function AdminCategoriesPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   // Form
   const [name, setName] = useState("");
@@ -91,14 +94,19 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const handleDelete = async (id: string, catName: string) => {
-    if (confirm(`Are you sure you want to delete category "${catName}"?`)) {
-      try {
-        await deleteCategory(id).unwrap();
-        refetch();
-      } catch (err: any) {
-        alert(err?.data?.message || "Cannot delete category");
-      }
+  const handleDelete = (id: string, catName: string) => {
+    setDeleteTarget({ id, name: catName });
+  };
+
+  const confirmDeleteCategory = async () => {
+    if (!deleteTarget || isDeleting) return;
+    try {
+      await deleteCategory(deleteTarget.id).unwrap();
+      toast.success("Category deleted successfully");
+      setDeleteTarget(null);
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Cannot delete category");
     }
   };
 
@@ -108,9 +116,10 @@ export default function AdminCategoriesPage() {
         id: cat.id,
         status: cat.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
       }).unwrap();
+      toast.success(`Category marked as ${cat.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"}`);
       refetch();
     } catch (err: any) {
-      alert("Failed to toggle status");
+      toast.error("Failed to toggle status");
     }
   };
 
@@ -326,6 +335,16 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        variant="dark"
+        title="Delete Category?"
+        description={`Are you sure you want to delete category "${deleteTarget?.name || ""}"?`}
+        isLoading={isDeleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteCategory}
+      />
     </div>
   );
 }

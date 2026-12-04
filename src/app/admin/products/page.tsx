@@ -30,6 +30,7 @@ import {
 import { useGetCategoriesQuery } from "@/redux/service/category/categoryApi";
 import RichTextEditor, { DEFAULT_FABRIC_TEMPLATE } from "@/components/admin/RichTextEditor";
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils";
 
@@ -56,6 +57,7 @@ export default function AdminProductsPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   // Form State for Add / Edit
   const [formTitle, setFormTitle] = useState("");
@@ -302,15 +304,19 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (confirm(`Are you sure you want to delete "${title}"?`)) {
-      try {
-        await deleteProduct(id).unwrap();
-        toast.info("Product removed from catalog");
-        refetch();
-      } catch (err: any) {
-        toast.error(err?.data?.message || "Failed to delete product");
-      }
+  const handleDelete = (id: string, title: string) => {
+    setDeleteTarget({ id, title });
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!deleteTarget || isDeleting) return;
+    try {
+      await deleteProduct(deleteTarget.id).unwrap();
+      toast.success("Product removed from catalog");
+      setDeleteTarget(null);
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to delete product");
     }
   };
 
@@ -1005,6 +1011,15 @@ export default function AdminProductsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Product?"
+        description={`Are you sure you want to delete "${deleteTarget?.title || ""}"?`}
+        isLoading={isDeleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteProduct}
+      />
     </div>
   );
 }

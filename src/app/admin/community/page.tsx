@@ -21,6 +21,7 @@ import {
   CommunityPostItem,
 } from "@/redux/service/community/communityApi";
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { getImageUrl } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -28,7 +29,7 @@ export default function AdminCommunityPage() {
   const { data: apiResponse, isLoading, refetch } = useGetAllCommunityAdminQuery();
   const [createPost, { isLoading: isCreating }] = useCreateCommunityPostMutation();
   const [updatePost, { isLoading: isUpdating }] = useUpdateCommunityPostMutation();
-  const [deletePost] = useDeleteCommunityPostMutation();
+  const [deletePost, { isLoading: isDeleting }] = useDeleteCommunityPostMutation();
   const [uploadImage, { isLoading: isUploading }] = useUploadCommunityImageMutation();
 
   const posts: CommunityPostItem[] = Array.isArray(apiResponse?.data) ? apiResponse.data : [];
@@ -36,6 +37,7 @@ export default function AdminCommunityPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<CommunityPostItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title?: string | null } | null>(null);
 
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
@@ -126,11 +128,16 @@ export default function AdminCommunityPage() {
     }
   };
 
-  const handleDelete = async (id: string, postTitle?: string | null) => {
-    if (!confirm(`Delete community post "${postTitle || id}"?`)) return;
+  const handleDelete = (id: string, postTitle?: string | null) => {
+    setDeleteTarget({ id, title: postTitle });
+  };
+
+  const confirmDeletePost = async () => {
+    if (!deleteTarget || isDeleting) return;
     try {
-      await deletePost(id).unwrap();
+      await deletePost(deleteTarget.id).unwrap();
       toast.success("Community post deleted");
+      setDeleteTarget(null);
       refetch();
     } catch (err: any) {
       toast.error(err?.data?.message || "Failed to delete community post");
@@ -412,6 +419,15 @@ export default function AdminCommunityPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Community Photo?"
+        description={`Are you sure you want to delete community photo "${deleteTarget?.title || deleteTarget?.id || ""}"?`}
+        isLoading={isDeleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDeletePost}
+      />
     </div>
   );
 }
