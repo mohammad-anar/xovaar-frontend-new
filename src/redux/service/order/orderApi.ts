@@ -135,6 +135,7 @@ export const orderApi = baseApi.injectEndpoints({
       invalidatesTags: ["orders", "invoices", "analytics"],
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {

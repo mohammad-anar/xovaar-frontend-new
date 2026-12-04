@@ -455,6 +455,7 @@ export default function AdminProductsPage() {
                               src={getImageUrl(p.imageUrl || p.images?.[0] || "/products/product-1.jpg")}
                               alt={p.title}
                               fill
+                              sizes="48px"
                               unoptimized={p.imageUrl?.startsWith("data:")}
                               className="object-cover object-top"
                             />
@@ -796,6 +797,7 @@ export default function AdminProductsPage() {
                           src={getImageUrl(primaryImage)}
                           alt="Primary preview"
                           fill
+                          sizes="(max-width: 640px) 100vw, 300px"
                           unoptimized={primaryImage.startsWith("data:")}
                           className="object-cover object-top"
                         />
@@ -856,6 +858,7 @@ export default function AdminProductsPage() {
                           src={getImageUrl(secondaryImage)}
                           alt="Hover close shot preview"
                           fill
+                          sizes="(max-width: 640px) 100vw, 300px"
                           unoptimized={secondaryImage.startsWith("data:")}
                           className="object-cover object-top"
                         />
@@ -921,6 +924,7 @@ export default function AdminProductsPage() {
                           src={getImageUrl(img)}
                           alt={`Gallery shot ${idx + 1}`}
                           fill
+                          sizes="64px"
                           unoptimized={img.startsWith("data:")}
                           className="object-cover object-top"
                         />

@@ -453,6 +453,7 @@ export default function AdminOverviewPage() {
                       src={item.imageUrl}
                       alt={item.title}
                       fill
+                      sizes="48px"
                       className="object-cover object-top"
                     />
                   </div>

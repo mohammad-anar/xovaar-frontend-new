@@ -432,6 +432,7 @@ export default function AdminOrdersPage() {
                             src={getImageUrl(it.imageUrl)}
                             alt={it.title}
                             fill
+                            sizes="40px"
                             className="object-cover object-top"
                           />
                         </div>
