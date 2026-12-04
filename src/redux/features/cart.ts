@@ -16,24 +16,7 @@ interface CartState {
 }
 
 const initialState: CartState = {
-  items: [
-    {
-      id: "prod-1",
-      title: "Men White 'SILENCE' Graphic Oversized Drop-Shoulder Tee",
-      price: 790.0,
-      imageUrl: "/products/product-5.jpg",
-      size: "L",
-      quantity: 1,
-    },
-    {
-      id: "prod-11",
-      title: "Men Dual-Tone Colorblock Fleece Hoodie - Maroon & Charcoal",
-      price: 2190.0,
-      imageUrl: "/products/product-6.jpg",
-      size: "XL",
-      quantity: 1,
-    },
-  ],
+  items: [],
   isOpen: false,
 };
 
