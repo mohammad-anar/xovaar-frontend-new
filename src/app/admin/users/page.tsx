@@ -23,6 +23,7 @@ import {
   useRestoreUserMutation,
 } from "@/redux/service/user/userApi";
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
+import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 
 export interface AdminUser {
@@ -72,16 +73,24 @@ export default function AdminUsersPage() {
   }));
 
   const handleUpdateStatus = async (u: AdminUser, newStatus: string) => {
+    if ((u?.role || "").toUpperCase() === "ADMIN") {
+      toast.error("Admin account status cannot be changed.");
+      return;
+    }
     try {
       await updateUserStatus({ id: u.id, status: newStatus.toUpperCase() }).unwrap();
       toast.success(`User "${u.name}" status updated to ${newStatus}`);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to update status");
+      toast.error(getErrorMessage(err, "Failed to update status"));
     }
   };
 
   const handleToggleDeleted = async (u: AdminUser) => {
+    if ((u?.role || "").toUpperCase() === "ADMIN") {
+      toast.error("Admin accounts are protected and cannot be deleted.");
+      return;
+    }
     try {
       if (!u.isDeleted) {
         await deleteUser(u.id).unwrap();
@@ -92,7 +101,7 @@ export default function AdminUsersPage() {
       }
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to update user delete status");
+      toast.error(getErrorMessage(err, "Failed to update user delete status"));
     }
   };
 
@@ -301,7 +310,9 @@ export default function AdminUsersPage() {
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((u) => (
+                filteredUsers.map((u) => {
+                  const isAdminUser = (u?.role || "").toUpperCase() === "ADMIN";
+                  return (
                   <tr
                     key={u.id}
                     className={`hover:bg-neutral-50/70 transition-colors ${
@@ -315,7 +326,7 @@ export default function AdminUsersPage() {
                           className={`w-9 h-9 text-white font-bold flex items-center justify-center text-xs shrink-0 ${
                             u.isDeleted
                               ? "bg-rose-900"
-                              : u.role === "admin"
+                              : isAdminUser
                               ? "bg-[#166534]"
                               : "bg-neutral-900"
                           }`}
@@ -331,7 +342,7 @@ export default function AdminUsersPage() {
                             <span className={u.isDeleted ? "line-through text-neutral-500" : ""}>
                               {u.name}
                             </span>
-                            {u.role === "admin" && (
+                            {isAdminUser && (
                               <ShieldCheck size={13} className="text-[#166534]" />
                             )}
                             {u.isDeleted && (
@@ -359,7 +370,7 @@ export default function AdminUsersPage() {
                         onClick={() => handleToggleRole(u)}
                         title="Click to switch role"
                         className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border cursor-pointer ${
-                          u.role === "admin"
+                          isAdminUser
                             ? "bg-[#166534] text-white border-[#166534]"
                             : "bg-neutral-100 text-neutral-800 border-neutral-300 hover:bg-neutral-200"
                         }`}
@@ -384,7 +395,7 @@ export default function AdminUsersPage() {
                         <div>{getStatusBadge(u.status, u.isDeleted)}</div>
                         <select
                           value={u.status}
-                          disabled={u.isDeleted}
+                          disabled={u.isDeleted || isAdminUser}
                           onChange={(e) =>
                             handleUpdateStatus(u, e.target.value)
                           }
@@ -414,37 +425,38 @@ export default function AdminUsersPage() {
 
                     {/* Actions */}
                     <td className="py-3.5 px-4 text-right space-x-2">
-                      <button
-                        onClick={() => handleToggleRole(u)}
-                        className="text-[11px] font-bold text-neutral-600 hover:text-black underline cursor-pointer"
-                        title="Switch Role"
-                      >
-                        {u.role === "admin" ? "Demote" : "Make Admin"}
-                      </button>
-                      <button
-                        onClick={() => handleToggleDeleted(u)}
-                        className={`text-[11px] font-bold cursor-pointer inline-flex items-center gap-1 ${
-                          u.isDeleted
-                            ? "text-emerald-700 hover:underline"
-                            : "text-rose-600 hover:underline"
-                        }`}
-                        title={u.isDeleted ? "Restore Account" : "Soft Delete Account"}
-                      >
-                        {u.isDeleted ? (
-                          <>
-                            <RotateCcw size={12} />
-                            <span>Restore</span>
-                          </>
-                        ) : (
-                          <>
-                            <Trash2 size={12} />
-                            <span>Delete</span>
-                          </>
-                        )}
-                      </button>
+                      {isAdminUser ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#166534] bg-[#f0fdf4] border border-[#bbf7d0] px-2 py-0.5">
+                          <ShieldCheck size={11} />
+                          Protected
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handleToggleDeleted(u)}
+                          className={`text-[11px] font-bold cursor-pointer inline-flex items-center gap-1 ${
+                            u.isDeleted
+                              ? "text-emerald-700 hover:underline"
+                              : "text-rose-600 hover:underline"
+                          }`}
+                          title={u.isDeleted ? "Restore Account" : "Soft Delete Account"}
+                        >
+                          {u.isDeleted ? (
+                            <>
+                              <RotateCcw size={12} />
+                              <span>Restore</span>
+                            </>
+                          ) : (
+                            <>
+                              <Trash2 size={12} />
+                              <span>Delete</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
