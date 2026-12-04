@@ -88,9 +88,7 @@ export default function CheckoutClient() {
     }
 
     if (!deliveryAddress.trim()) {
-      newErrors.deliveryAddress = "Full delivery address is required";
-    } else if (deliveryAddress.trim().length < 10) {
-      newErrors.deliveryAddress = "Please provide house, road, area, and city details";
+      newErrors.deliveryAddress = "Delivery address is required";
     }
 
     setErrors(newErrors);
