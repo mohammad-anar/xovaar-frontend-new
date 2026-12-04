@@ -13,6 +13,7 @@ import {
   Users,
   Settings,
   Image as ImageIcon,
+  Camera,
   ExternalLink,
   LogOut,
   X,
@@ -54,6 +55,12 @@ const NAV_ITEMS = [
     name: "Hero Banners",
     href: "/admin/banners",
     icon: ImageIcon,
+    badge: null,
+  },
+  {
+    name: "Xovaar Community",
+    href: "/admin/community",
+    icon: Camera,
     badge: null,
   },
   {

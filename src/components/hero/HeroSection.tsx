@@ -106,29 +106,29 @@ export default function HeroSection() {
           {slides.map((slide, index) => {
             const isActive = index === currentIndex;
             if (isLoading) {
-    return (
-      <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
-        <div className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] bg-neutral-200 animate-pulse flex flex-col justify-end p-6 sm:p-12 lg:p-16">
-          <div className="max-w-xl space-y-3">
-            <div className="h-8 sm:h-12 w-3/4 bg-neutral-300 rounded-xs" />
-            <div className="h-4 sm:h-5 w-1/2 bg-neutral-300 rounded-xs" />
-            <div className="h-10 w-36 bg-neutral-300 rounded-xs mt-4" />
-          </div>
-        </div>
-        <BottomTicker />
-      </section>
-    );
-  }
+              return (
+                <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+                  <div className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] bg-neutral-200 animate-pulse flex flex-col justify-end p-6 sm:p-12 lg:p-16">
+                    <div className="max-w-xl space-y-3">
+                      <div className="h-8 sm:h-12 w-3/4 bg-neutral-300 rounded-xs" />
+                      <div className="h-4 sm:h-5 w-1/2 bg-neutral-300 rounded-xs" />
+                      <div className="h-10 w-36 bg-neutral-300 rounded-xs mt-4" />
+                    </div>
+                  </div>
+                  <BottomTicker />
+                </section>
+              );
+            }
 
-  if (slides.length === 0) {
-    return (
-      <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
-        <BottomTicker />
-      </section>
-    );
-  }
+            if (slides.length === 0) {
+              return (
+                <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+                  <BottomTicker />
+                </section>
+              );
+            }
 
-  return (
+            return (
               <div
                 key={slide.id}
                 className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"

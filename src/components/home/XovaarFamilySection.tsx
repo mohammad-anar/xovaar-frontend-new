@@ -1,117 +1,98 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  useGetCommunityPostsQuery,
+  CommunityPostItem,
+} from "@/redux/service/community/communityApi";
+import { getImageUrl } from "@/lib/utils";
 
-interface MomentItem {
-  id: string;
-  imageUrl: string;
-  name: string;
-  title: string;
-  role: string;
-  location: string;
+function getWrappedOffset(index: number, activeIndex: number, total: number): number {
+  if (total <= 1) return 0;
+  let diff = (index - activeIndex) % total;
+  if (diff > total / 2) diff -= total;
+  if (diff < -total / 2) diff += total;
+  return diff;
 }
 
-const FAMILY_MOMENTS: MomentItem[] = [
-  {
-    id: "fam-1",
-    imageUrl: "/community/community-1.jpg",
-    name: "Anarul Islam",
-    title: "Chief Executive Officer",
-    role: "CEO",
-    location: "Corporate Suite",
-  },
-  {
-    id: "fam-2",
-    imageUrl: "/community/community-2.jpg",
-    name: "Tanvir Ahmed",
-    title: "Chief Operating Officer",
-    role: "COO",
-    location: "Dhaka HQ",
-  },
-  {
-    id: "fam-3",
-    imageUrl: "/community/community-3.jpg",
-    name: "Mahmud Hasan",
-    title: "Chief Technology Officer",
-    role: "CTO",
-    location: "Tech Studio",
-  },
-  {
-    id: "fam-4",
-    imageUrl: "/community/community-4.jpg",
-    name: "Zubair Rahman",
-    title: "Chief Financial Officer",
-    role: "CFO",
-    location: "Central Hub",
-  },
-  {
-    id: "fam-5",
-    imageUrl: "/community/community-5.jpg",
-    name: "Shakil Hossain",
-    title: "Software & Web Engineer",
-    role: "Developer",
-    location: "Engineering Hub",
-  },
-  {
-    id: "fam-6",
-    imageUrl: "/community/community-6.jpg",
-    name: "Afnan Chowdhury",
-    title: "Brand & Cultural Ambassador",
-    role: "Brand Ambassador",
-    location: "Xovaar Studio",
-  },
-  {
-    id: "fam-7",
-    imageUrl: "/community/community-7.jpg",
-    name: "Nabil Farhan",
-    title: "Creative Visual Production",
-    role: "Photographer",
-    location: "HQ Studio",
-  },
-];
-
 export default function XovaarFamilySection() {
-  const [isPaused, setIsPaused] = useState(false);
+  const { data: apiData, isLoading } = useGetCommunityPostsQuery();
+  const posts: CommunityPostItem[] = Array.isArray(apiData?.data) ? apiData.data : [];
 
-  // Duplicated for completely seamless infinite loop
-  const loopMoments = [
-    ...FAMILY_MOMENTS,
-    ...FAMILY_MOMENTS,
-    ...FAMILY_MOMENTS,
-  ];
+  const [activeIndex, setActiveIndex] = useState(0);
+  // 1 = advance forward (slides move right-to-left), -1 = advance backward (slides move left-to-right)
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const dragStartX = useRef<number | null>(null);
+  const dragDeltaX = useRef<number>(0);
+
+  const total = posts.length;
+
+  // Keep activeIndex in bounds when posts load/change
+  useEffect(() => {
+    if (total > 0 && activeIndex >= total) {
+      setActiveIndex(0);
+    }
+  }, [total, activeIndex]);
+
+  const stepBy = useCallback(
+    (delta: 1 | -1) => {
+      if (total <= 1) return;
+      setDirection(delta);
+      setActiveIndex((prev) => (prev + delta + total) % total);
+    },
+    [total]
+  );
+
+  // Auto-slide one by one in the last dragged/selected direction
+  useEffect(() => {
+    if (total <= 1 || isDragging) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + direction + total) % total);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [total, direction, isDragging]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragStartX.current = e.clientX;
+    dragDeltaX.current = 0;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    dragDeltaX.current = e.clientX - dragStartX.current;
+  };
+
+  const handlePointerEnd = () => {
+    if (dragStartX.current === null) return;
+    const delta = dragDeltaX.current;
+    dragStartX.current = null;
+    dragDeltaX.current = 0;
+    setIsDragging(false);
+
+    // Dragged right -> slide right (-1) and keep auto-playing right
+    if (delta > 35) {
+      stepBy(-1);
+    } else if (delta < -35) {
+      // Dragged left -> slide left (+1) and keep auto-playing left
+      stepBy(1);
+    }
+  };
 
   return (
     <section className="w-full bg-[#fcfbf9] py-10 md:py-16 border-t border-neutral-200/80 overflow-hidden select-none">
-      <style>{`
-        @keyframes familySlideRightToLeft {
-          0% {
-            transform: translate3d(0%, 0, 0);
-          }
-          100% {
-            transform: translate3d(-50%, 0, 0);
-          }
-        }
-        .family-slider-track {
-          display: flex !important;
-          width: max-content !important;
-          animation: familySlideRightToLeft 70s linear infinite !important;
-          will-change: transform;
-        }
-        .family-slider-track.paused,
-        .family-slider-track:hover {
-          animation-play-state: paused !important;
-        }
-      `}</style>
-
       {/* Header Area Centered - Xovaar Community */}
       <motion.div
         initial={{ opacity: 0, y: 25 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 md:mb-8 text-center"
+        className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-10 text-center"
       >
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-neutral-950 font-sans">
           Xovaar Community
@@ -128,59 +109,134 @@ export default function XovaarFamilySection() {
         />
       </motion.div>
 
-      {/* Infinite Slider Track inside Container - Right to Left Slow Smooth Motion */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, delay: 0.15 }}
-        className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8"
-      >
-        <div
-          className="relative w-full overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-        >
-          <div
-            className={`family-slider-track items-stretch gap-4 sm:gap-6 ${
-              isPaused ? "paused" : ""
-            }`}
-          >
-            {loopMoments.map((item, idx) => (
-              <div
-                key={`family-moment-${item.id}-${idx}`}
-                className="group relative w-[260px] sm:w-[290px] md:w-[325px] aspect-[3/3.8] shrink-0 bg-neutral-200 rounded-[20px] overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-300 cursor-pointer border border-neutral-200/90"
-              >
-                {/* Moment Photo */}
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 768px) 290px, 325px"
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out select-none"
-                />
-
-                {/* Bottom Subtle Contrast Gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-
-                {/* Bottom Row: Left Member Name Pill + Right Role Badge */}
-                <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 bg-black/80 backdrop-blur-md text-white text-[10px] sm:text-[10.5px] font-bold px-2.5 py-1 rounded-full border border-white/20 shadow-xs truncate max-w-[145px]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                    <span className="tracking-wide truncate">{item.name}</span>
-                  </div>
-
-                  <div className="bg-white/95 backdrop-blur-md text-neutral-900 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/30 shadow-sm shrink-0">
-                    {item.role}
-                  </div>
-                </div>
-              </div>
-            ))}
+      {/* 1 - 2 - 3 - 2 - 1 Coverflow Slider */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        {isLoading ? (
+          <div className="relative h-[320px] sm:h-[400px] md:h-[440px] flex items-center justify-center">
+            <div className="flex items-center justify-center gap-3 sm:gap-5 w-full">
+              <div className="hidden md:block w-[150px] h-[220px] bg-neutral-200/60 blur-[2px] animate-pulse rounded-xl" />
+              <div className="w-[180px] sm:w-[210px] h-[270px] sm:h-[310px] bg-neutral-200/80 blur-[1px] animate-pulse rounded-xl" />
+              <div className="w-[230px] sm:w-[270px] md:w-[300px] h-[310px] sm:h-[380px] md:h-[420px] bg-neutral-300 animate-pulse rounded-2xl shadow-lg" />
+              <div className="w-[180px] sm:w-[210px] h-[270px] sm:h-[310px] bg-neutral-200/80 blur-[1px] animate-pulse rounded-xl" />
+              <div className="hidden md:block w-[150px] h-[220px] bg-neutral-200/60 blur-[2px] animate-pulse rounded-xl" />
+            </div>
           </div>
-        </div>
-      </motion.div>
+        ) : total === 0 ? (
+          <p className="text-center text-sm text-neutral-500 py-12">
+            No community photos available yet.
+          </p>
+        ) : (
+          <div className="relative">
+            {/* Stage */}
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
+              className="relative h-[330px] sm:h-[410px] md:h-[450px] w-full flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y"
+            >
+              {posts.map((post, index) => {
+                const offset = getWrappedOffset(index, activeIndex, total);
+                const absOffset = Math.abs(offset);
+
+                // 1 - 2 - 3 - 2 - 1 visual hierarchy
+                let translateX = offset * 100;
+                let scale = 1;
+                let opacity = 1;
+                let blurPx = 0;
+                let zIndex = 30;
+
+                if (absOffset === 0) {
+                  translateX = 0;
+                  scale = 1;
+                  opacity = 1;
+                  blurPx = 0;
+                  zIndex = 30;
+                } else if (absOffset === 1) {
+                  translateX = offset * 215;
+                  scale = 0.82;
+                  opacity = 0.72;
+                  blurPx = 1.5;
+                  zIndex = 20;
+                } else if (absOffset === 2) {
+                  translateX = offset * 195;
+                  scale = 0.66;
+                  opacity = 0.42;
+                  blurPx = 3.5;
+                  zIndex = 10;
+                } else {
+                  translateX = offset * 180;
+                  scale = 0.5;
+                  opacity = 0;
+                  blurPx = 6;
+                  zIndex = 0;
+                }
+
+                return (
+                  <div
+                    key={post.id}
+                    onClick={() => {
+                      if (offset !== 0 && absOffset <= 2) {
+                        setDirection(offset > 0 ? 1 : -1);
+                        setActiveIndex(index);
+                      }
+                    }}
+                    style={{
+                      transform: `translate3d(${translateX}px, 0, 0) scale(${scale})`,
+                      opacity,
+                      filter: blurPx > 0 ? `blur(${blurPx}px)` : "none",
+                      zIndex,
+                      pointerEvents: absOffset <= 2 ? "auto" : "none",
+                    }}
+                    className="absolute w-[220px] sm:w-[260px] md:w-[295px] aspect-[3/4] rounded-2xl overflow-hidden bg-neutral-200 border border-neutral-200/90 shadow-xl transition-all duration-500 ease-out cursor-pointer"
+                  >
+                    <Image
+                      src={getImageUrl(post?.imageUrl || "")}
+                      alt={post?.title || "Xovaar Community"}
+                      fill
+                      sizes="(max-width: 640px) 220px, 295px"
+                      draggable={false}
+                      className="object-cover object-top select-none pointer-events-none"
+                    />
+                    {(post?.title || post?.subtitle) && absOffset === 0 && (
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 text-white">
+                        {post?.title && (
+                          <p className="text-sm font-bold leading-tight">{post.title}</p>
+                        )}
+                        {post?.subtitle && (
+                          <p className="text-[11px] text-neutral-200 mt-0.5">{post.subtitle}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Navigation Arrows */}
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => stepBy(-1)}
+                  aria-label="Previous slide"
+                  className="absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-neutral-900 shadow-md border border-neutral-200 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepBy(1)}
+                  aria-label="Next slide"
+                  className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-neutral-900 shadow-md border border-neutral-200 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -43,16 +43,16 @@ export default function Navbar() {
   const rawCategories: { id: string; label: string; href: string }[] =
     Array.isArray(apiCategories?.data) && apiCategories.data.length > 0
       ? (apiCategories.data as Array<{
-          id?: string;
-          label?: string;
-          href?: string;
-          name?: string;
-          slug?: string;
-        }>).map((cat) => ({
-          id: cat.id || cat.slug || "",
-          label: cat.label || cat.name || "",
-          href: cat.href || `/shop?category=${encodeURIComponent(cat.slug || cat.name || "")}`,
-        }))
+        id?: string;
+        label?: string;
+        href?: string;
+        name?: string;
+        slug?: string;
+      }>).map((cat) => ({
+        id: cat.id || cat.slug || "",
+        label: cat.label || cat.name || "",
+        href: cat.href || `/shop?category=${encodeURIComponent(cat.slug || cat.name || "")}`,
+      }))
       : [];
 
   const categories = rawCategories.filter(
