@@ -84,7 +84,7 @@ export default function CheckoutClient() {
     if (!cleanPhone) {
       newErrors.phoneNumber = "Mobile phone number is required";
     } else if (!/^01[3-9]\d{7,8}$/.test(cleanPhone)) {
-      newErrors.phoneNumber = "Please enter a valid mobile number (e.g. 0162039613)";
+      newErrors.phoneNumber = "Please enter a valid mobile number (e.g. 01620379613)";
     }
 
     if (!deliveryAddress.trim()) {

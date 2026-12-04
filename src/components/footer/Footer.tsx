@@ -153,10 +153,10 @@ export default function Footer() {
 
               <div className="text-neutral-300 text-xs space-y-1">
                 <a
-                  href="tel:0162039613"
+                  href="tel:01620379613"
                   className="font-bold text-white text-sm tracking-wide hover:text-[#16A34A] transition-colors inline-block"
                 >
-                  0162039613
+                  01620379613
                 </a>
                 <p className="font-medium text-neutral-200">Customer Service & WhatsApp</p>
                 <p className="text-[11px] text-neutral-300">

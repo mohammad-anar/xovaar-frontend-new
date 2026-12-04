@@ -86,7 +86,7 @@ export default function OrderPrintInvoice({ order }: OrderPrintInvoiceProps) {
           </p>
           <div className="text-[9.5px] text-neutral-500 mt-1 space-y-0.5">
             <p>House 42, Road 11, Banani, Dhaka-1213, Bangladesh</p>
-            <p>Hotline: <strong className="text-neutral-800">0162039613</strong> &bull; support@xovaar.com &bull; www.xovaar.com</p>
+            <p>Hotline: <strong className="text-neutral-800">01620379613</strong> &bull; support@xovaar.com &bull; www.xovaar.com</p>
           </div>
         </div>
 
@@ -130,7 +130,7 @@ export default function OrderPrintInvoice({ order }: OrderPrintInvoiceProps) {
           </div>
           <div className="text-[11px] font-bold text-neutral-900 mt-0.5 flex items-center gap-1">
             <PhoneCall size={10} className="text-[#16A34A]" />
-            <span>{order.phoneNumber || "0162039613"}</span>
+            <span>{order.phoneNumber || "01620379613"}</span>
           </div>
           <div className="text-[10px] text-neutral-700 mt-1 whitespace-pre-wrap leading-tight">
             {order.deliveryAddress || "Address details on file"}
@@ -237,7 +237,7 @@ export default function OrderPrintInvoice({ order }: OrderPrintInvoiceProps) {
             </p>
           </div>
           <div className="pt-2 text-[9px] text-neutral-400">
-            For support or complaints: Hotline <strong>0162039613</strong> (WhatsApp available).
+            For support or complaints: Hotline <strong>01620379613</strong> (WhatsApp available).
           </div>
         </div>
 

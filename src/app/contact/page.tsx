@@ -47,7 +47,7 @@ export default function ContactPage() {
                 <Phone size={18} className="text-[#16A34A] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold uppercase tracking-wider text-neutral-900 mb-1">Direct Helpline</p>
-                  <p>+880 1620-396130</p>
+                  <p>01620379613</p>
                   <p className="text-[10px] text-neutral-500 mt-0.5">Available 10:00 AM – 10:00 PM (Everyday)</p>
                 </div>
               </div>

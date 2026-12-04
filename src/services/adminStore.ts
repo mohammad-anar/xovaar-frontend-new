@@ -328,7 +328,7 @@ const DEFAULT_SETTINGS: AdminSettings = {
   storeName: "Xovaar",
   storeTagline: "Minimalist-Aura • Signature Blend of Comfort",
   supportEmail: "support@xovaar.com",
-  supportPhone: "0162039613",
+  supportPhone: "01620379613",
   currency: "৳",
   insideDhakaShipping: 70,
   outsideDhakaShipping: 130,
@@ -591,9 +591,10 @@ export const AdminStorage = {
         const parsed = JSON.parse(stored);
         if (
           parsed.supportPhone === "+880 9678-800800" ||
-          parsed.supportPhone === "+8809677666888"
+          parsed.supportPhone === "+8809677666888" ||
+          parsed.supportPhone === "0162039613"
         ) {
-          parsed.supportPhone = "0162039613";
+          parsed.supportPhone = "01620379613";
           localStorage.setItem(KEYS.SETTINGS, JSON.stringify(parsed));
         }
         return parsed;
