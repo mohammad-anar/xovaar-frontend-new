@@ -412,7 +412,7 @@ export default function AdminOrdersPage() {
                   </span>
                 </div>
                 <p className="text-[11px] text-neutral-500">
-                  Delivery route: {selectedOrder.deliveryType === "inside" ? "Dhakar Vitore" : "Dhakar Bahire"}
+                  Delivery route: {selectedOrder.deliveryType === "inside" ? "Inside Dhaka" : "Outside Dhaka"}
                 </p>
               </div>
             </div>

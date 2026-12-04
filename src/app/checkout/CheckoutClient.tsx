@@ -249,8 +249,8 @@ export default function CheckoutClient() {
                   <span>Delivery Method:</span>
                   <span className="font-medium text-neutral-900">
                     {confirmedOrder.deliveryType === "inside"
-                      ? "Dhakar Vitore (24-48 hrs)"
-                      : "Dhakar Bahire (2-4 days)"}
+                      ? "Inside Dhaka (24-48 hrs)"
+                      : "Outside Dhaka (2-4 days)"}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -484,7 +484,7 @@ export default function CheckoutClient() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-neutral-900">
-                          Dhakar Vitore (Inside Dhaka)
+                          Inside Dhaka
                         </div>
                         <div className="text-[11px] text-neutral-500 mt-0.5">
                           Fast 24-48 hours standard courier delivery
@@ -527,7 +527,7 @@ export default function CheckoutClient() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-neutral-900">
-                          Dhakar Bahire (Outside Dhaka)
+                          Outside Dhaka
                         </div>
                         <div className="text-[11px] text-neutral-500 mt-0.5">
                           Nationwide courier across all 64 districts (2-4 days)
@@ -681,8 +681,8 @@ export default function CheckoutClient() {
                     <span>
                       Delivery (
                       {deliveryMethod === "inside"
-                        ? "Dhakar Vitore"
-                        : "Dhakar Bahire"}
+                        ? "Inside Dhaka"
+                        : "Outside Dhaka"}
                       )
                     </span>
                     <span className="font-medium text-neutral-900">

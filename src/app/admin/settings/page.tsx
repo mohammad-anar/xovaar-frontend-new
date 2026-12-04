@@ -163,7 +163,7 @@ export default function AdminSettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-                  Dhakar Vitore (Inside Dhaka)
+                  Inside Dhaka
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-bold">
@@ -188,7 +188,7 @@ export default function AdminSettingsPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-                  Dhakar Bahire (Outside Dhaka)
+                  Outside Dhaka
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-bold">
