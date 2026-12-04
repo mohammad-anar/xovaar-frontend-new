@@ -51,6 +51,11 @@ export default function HeroSection() {
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     dragStartX.current = e.clientX;
     dragDeltaX.current = 0;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if unsupported
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -58,15 +63,23 @@ export default function HeroSection() {
     dragDeltaX.current = e.clientX - dragStartX.current;
   };
 
-  const handlePointerEnd = () => {
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartX.current === null) return;
     const delta = dragDeltaX.current;
     dragStartX.current = null;
     dragDeltaX.current = 0;
 
-    if (delta > 45) {
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+
+    if (delta > 40) {
       prevSlide();
-    } else if (delta < -45) {
+    } else if (delta < -40) {
       nextSlide();
     }
   };
@@ -122,6 +135,7 @@ export default function HeroSection() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
+        onDragStart={(e) => e.preventDefault()}
         className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y"
       >
         {/* Background Slides with Fade-In Transition */}
@@ -140,7 +154,8 @@ export default function HeroSection() {
                   fill
                   priority={index === 0}
                   sizes="100vw"
-                  className="object-cover object-center select-none"
+                  draggable={false}
+                  className="object-cover object-center select-none pointer-events-none"
                 />
                 {/* Cinematic subtle contrast gradient */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 pointer-events-none" />
