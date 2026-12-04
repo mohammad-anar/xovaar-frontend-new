@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -14,36 +14,103 @@ import { getImageUrl } from "@/lib/utils";
 export default function BestSalesSlider() {
   const { data: apiData, isLoading } = useGetNewArrivalsQuery();
   const products: ProductItem[] = Array.isArray(apiData?.data) ? apiData.data : [];
+
   const [isPaused, setIsPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const dragStartX = useRef(0);
+  const dragStartScroll = useRef(0);
+  const hasDragged = useRef(false);
 
   const shouldSlide = products.length >= 4;
   const displayProducts = shouldSlide
     ? [...products, ...products, ...products]
     : products;
 
+  // Initialize scroll position to middle copy so user can drag both left and right seamlessly
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el || !shouldSlide) return;
+    const oneThird = el.scrollWidth / 3;
+    if (el.scrollLeft < 10) {
+      el.scrollLeft = oneThird;
+    }
+  }, [shouldSlide, displayProducts.length]);
+
+  // Smooth auto-scroll loop (faster speed, pauses on hover or drag)
+  useEffect(() => {
+    if (!shouldSlide || isPaused || isDragging) return;
+
+    let rafId: number;
+    let lastTime = performance.now();
+    const speedPxPerSec = 95; // Crisp, noticeable auto-slide speed
+
+    const tick = (now: number) => {
+      const el = sliderRef.current;
+      if (el) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        el.scrollLeft += speedPxPerSec * dt;
+
+        const oneThird = el.scrollWidth / 3;
+        if (oneThird > 0) {
+          if (el.scrollLeft >= oneThird * 2) {
+            el.scrollLeft -= oneThird;
+          } else if (el.scrollLeft <= 0) {
+            el.scrollLeft += oneThird;
+          }
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [shouldSlide, isPaused, isDragging]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!shouldSlide || !sliderRef.current) return;
+    setIsDragging(true);
+    hasDragged.current = false;
+    dragStartX.current = e.clientX;
+    dragStartScroll.current = sliderRef.current.scrollLeft;
+    sliderRef.current.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || !sliderRef.current) return;
+    const dx = e.clientX - dragStartX.current;
+    if (Math.abs(dx) > 5) {
+      hasDragged.current = true;
+    }
+
+    const el = sliderRef.current;
+    el.scrollLeft = dragStartScroll.current - dx;
+
+    const oneThird = el.scrollWidth / 3;
+    if (oneThird > 0) {
+      if (el.scrollLeft >= oneThird * 2) {
+        el.scrollLeft -= oneThird;
+        dragStartScroll.current -= oneThird;
+      } else if (el.scrollLeft <= 0) {
+        el.scrollLeft += oneThird;
+        dragStartScroll.current += oneThird;
+      }
+    }
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    if (sliderRef.current?.hasPointerCapture(e.pointerId)) {
+      sliderRef.current.releasePointerCapture(e.pointerId);
+    }
+  };
+
   return (
     <section className="w-full bg-[#fbfbfa] py-8 md:py-12 border-b border-neutral-200/80 overflow-hidden select-none">
-      <style>{`
-        @keyframes slideCardsRightToLeft {
-          0% {
-            transform: translate3d(0%, 0, 0);
-          }
-          100% {
-            transform: translate3d(-50%, 0, 0);
-          }
-        }
-        .cards-slider-track {
-          display: flex !important;
-          width: max-content !important;
-          animation: slideCardsRightToLeft 160s linear infinite !important;
-          will-change: transform;
-        }
-        .cards-slider-track.paused,
-        .cards-slider-track:hover {
-          animation-play-state: paused !important;
-        }
-      `}</style>
-
       {/* Section Header - NEW ARRIVAL */}
       <motion.div
         initial={{ opacity: 0, y: 25 }}
@@ -87,31 +154,45 @@ export default function BestSalesSlider() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="relative w-full overflow-hidden"
+            ref={sliderRef}
             onMouseEnter={() => shouldSlide && setIsPaused(true)}
             onMouseLeave={() => shouldSlide && setIsPaused(false)}
-            onTouchStart={() => shouldSlide && setIsPaused(true)}
-            onTouchEnd={() => shouldSlide && setIsPaused(false)}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
+            className={
+              shouldSlide
+                ? "flex items-stretch gap-4 sm:gap-6 overflow-x-hidden cursor-grab active:cursor-grabbing touch-pan-y"
+                : "flex flex-wrap items-stretch justify-center gap-4 sm:gap-6"
+            }
           >
-            <div
-              className={
-                shouldSlide
-                  ? `cards-slider-track items-stretch gap-4 sm:gap-6 ${isPaused ? "paused" : ""}`
-                  : "flex flex-wrap items-stretch justify-center gap-4 sm:gap-6"
-              }
-            >
-              {displayProducts.map((product, idx) => {
-              const primaryImage = getImageUrl(product?.imageUrl || product?.images?.[0] || "/products/product-1.jpg");
+            {displayProducts.map((product, idx) => {
+              const primaryImage = getImageUrl(
+                product?.imageUrl || product?.images?.[0] || "/products/product-1.jpg"
+              );
               const secondaryImage = getImageUrl(
                 product?.images && product?.images.length > 1
                   ? product?.images[1]
-                  : (product?.imageUrl || "/products/product-1.jpg")
+                  : product?.imageUrl || "/products/product-1.jpg"
               );
 
               return (
                 <Link
                   key={`slider-card-${product?.id}-${idx}`}
-                  href={product?.slug ? `/product/${product.slug}` : product?.id ? `/product/${product.id}` : "/shop"}
+                  href={
+                    product?.slug
+                      ? `/product/${product.slug}`
+                      : product?.id
+                        ? `/product/${product.id}`
+                        : "/shop"
+                  }
+                  onClick={(e) => {
+                    if (hasDragged.current) {
+                      e.preventDefault();
+                    }
+                  }}
+                  draggable={false}
                   className="group w-[240px] sm:w-[270px] md:w-[285px] shrink-0 bg-white border border-neutral-200/90 rounded-[20px] overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between cursor-pointer"
                 >
                   {/* Product Image Area with Slide-Up Close Shot on Hover */}
@@ -123,7 +204,8 @@ export default function BestSalesSlider() {
                       fill
                       sizes="(max-width: 640px) 210px, 260px"
                       unoptimized={primaryImage?.startsWith("data:")}
-                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105 select-none p-2 sm:p-3"
+                      draggable={false}
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105 select-none p-2 sm:p-3 pointer-events-none"
                     />
 
                     {/* Secondary Close-Shot Image - Slides up smoothly from bottom */}
@@ -135,7 +217,8 @@ export default function BestSalesSlider() {
                           fill
                           sizes="(max-width: 640px) 210px, 260px"
                           unoptimized={secondaryImage?.startsWith("data:")}
-                          className="object-cover object-center scale-110 transition-transform duration-700 ease-out select-none p-2 sm:p-3"
+                          draggable={false}
+                          className="object-cover object-center scale-110 transition-transform duration-700 ease-out select-none p-2 sm:p-3 pointer-events-none"
                         />
                       </div>
                     )}
@@ -148,9 +231,8 @@ export default function BestSalesSlider() {
                     )}
                   </div>
 
-                  {/* Card Content: Title, Price, Strikethrough, In Stock badge (Exact match to screenshot) */}
+                  {/* Card Content */}
                   <div className="p-4 sm:p-4.5 flex flex-col justify-between flex-1">
-                    {/* Title */}
                     <h3
                       className="text-[13.5px] sm:text-[14.5px] font-bold text-neutral-900 group-hover:text-[#16A34A] transition-colors line-clamp-1"
                       title={product?.title}
@@ -158,21 +240,19 @@ export default function BestSalesSlider() {
                       {product?.title}
                     </h3>
 
-                    {/* Price & In Stock Row */}
                     <div className="flex items-center justify-between gap-2 mt-3 pt-0.5">
                       <div className="flex items-baseline gap-2">
                         <span className="text-[16px] sm:text-[17px] font-extrabold text-neutral-950 tracking-tight">
-                          ৳ {product?.price.toLocaleString()}
+                          ৳ {product?.price?.toLocaleString()}
                         </span>
                         {product?.originalPrice &&
                           product?.originalPrice > product?.price && (
                             <span className="text-xs text-neutral-400 line-through font-normal">
-                              ৳ {product?.originalPrice.toLocaleString()}
+                              ৳ {product?.originalPrice?.toLocaleString()}
                             </span>
                           )}
                       </div>
 
-                      {/* Pastel Green In Stock Badge - Exact match to screenshot */}
                       <span className="bg-[#e6f4ea] text-[#137333] text-[11px] font-medium px-2.5 py-0.5 rounded-md shrink-0">
                         {product?.inStock !== false ? "In Stock" : "Out of Stock"}
                       </span>
@@ -181,7 +261,6 @@ export default function BestSalesSlider() {
                 </Link>
               );
             })}
-            </div>
           </motion.div>
         )}
       </div>
