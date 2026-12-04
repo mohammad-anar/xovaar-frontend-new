@@ -20,6 +20,7 @@ import {
   CategoryItem,
 } from "@/redux/service/category/categoryApi";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 
 export default function AdminCategoriesPage() {
@@ -90,7 +91,7 @@ export default function AdminCategoriesPage() {
       refetch();
       setTimeout(() => setSuccessMsg(""), 3000);
     } catch (err: any) {
-      setErrorMsg(err?.data?.message || "Failed to save category");
+      setErrorMsg(getErrorMessage(err, "Failed to save category"));
     }
   };
 
@@ -106,7 +107,7 @@ export default function AdminCategoriesPage() {
       setDeleteTarget(null);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Cannot delete category");
+      toast.error(getErrorMessage(err, "Cannot delete category"));
     }
   };
 

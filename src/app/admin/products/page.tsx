@@ -32,7 +32,7 @@ import RichTextEditor, { DEFAULT_FABRIC_TEMPLATE } from "@/components/admin/Rich
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { toast } from "sonner";
-import { getImageUrl } from "@/lib/utils";
+import { getImageUrl, getErrorMessage } from "@/lib/utils";
 
 const ALL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 
@@ -132,7 +132,7 @@ export default function AdminProductsPage() {
         }
       }
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to upload image. Please try again.");
+      toast.error(getErrorMessage(err, "Failed to upload image. Please try again."));
     } finally {
       setUploadingSlot(null);
       // Reset input value so re-selecting same file fires onChange
@@ -298,8 +298,10 @@ export default function AdminProductsPage() {
       setIsModalOpen(false);
     } catch (err: any) {
       toast.error(
-        err?.data?.message ||
-          (editingProduct ? "Failed to update product" : "Failed to publish product")
+        getErrorMessage(
+          err,
+          editingProduct ? "Failed to update product" : "Failed to publish product"
+        )
       );
     }
   };
@@ -316,7 +318,7 @@ export default function AdminProductsPage() {
       setDeleteTarget(null);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to delete product");
+      toast.error(getErrorMessage(err, "Failed to delete product"));
     }
   };
 

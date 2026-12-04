@@ -22,7 +22,7 @@ import {
 } from "@/redux/service/community/communityApi";
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
-import { getImageUrl } from "@/lib/utils";
+import { getImageUrl, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 
 export default function AdminCommunityPage() {
@@ -85,7 +85,7 @@ export default function AdminCommunityPage() {
         toast.success("Community image uploaded!");
       }
     } catch (err: any) {
-      toast.error(err?.data?.message || "Image upload failed");
+      toast.error(getErrorMessage(err, "Image upload failed"));
     } finally {
       e.target.value = "";
     }
@@ -124,7 +124,7 @@ export default function AdminCommunityPage() {
       refetch();
       setIsModalOpen(false);
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to save community post");
+      toast.error(getErrorMessage(err, "Failed to save community post"));
     }
   };
 
@@ -140,7 +140,7 @@ export default function AdminCommunityPage() {
       setDeleteTarget(null);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to delete community post");
+      toast.error(getErrorMessage(err, "Failed to delete community post"));
     }
   };
 
@@ -153,7 +153,7 @@ export default function AdminCommunityPage() {
       toast.success(`Post marked as ${!post.isActive ? "Active" : "Inactive"}`);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to update status");
+      toast.error(getErrorMessage(err, "Failed to update status"));
     }
   };
 

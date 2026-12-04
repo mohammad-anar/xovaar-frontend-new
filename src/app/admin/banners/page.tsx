@@ -26,7 +26,7 @@ import {
   HeroBannerSlide,
 } from "@/redux/service/banner/bannerApi";
 import { useGetProductsQuery } from "@/redux/service/product/productApi";
-import { getImageUrl } from "@/lib/utils";
+import { getImageUrl, getErrorMessage } from "@/lib/utils";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { toast } from "sonner";
 
@@ -98,7 +98,7 @@ export default function AdminBannersPage() {
         setImageUrl(res.data.imageUrl);
       }
     } catch (err: any) {
-      setErrorMsg(err?.data?.message || "Image upload failed");
+      setErrorMsg(getErrorMessage(err, "Image upload failed"));
     }
   };
 
@@ -143,7 +143,7 @@ export default function AdminBannersPage() {
       setTimeout(() => setSuccessMsg(""), 3000);
       refetch();
     } catch (err: any) {
-      setErrorMsg(err?.data?.message || "Failed to save banner");
+      setErrorMsg(getErrorMessage(err, "Failed to save banner"));
     }
   };
 
@@ -159,7 +159,7 @@ export default function AdminBannersPage() {
       setDeleteTarget(null);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to delete banner");
+      toast.error(getErrorMessage(err, "Failed to delete banner"));
     }
   };
 

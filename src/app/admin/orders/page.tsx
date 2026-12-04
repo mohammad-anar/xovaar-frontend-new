@@ -27,7 +27,7 @@ import {
   OrderData,
   OrderStatus,
 } from "@/redux/service/order/orderApi";
-import { getImageUrl } from "@/lib/utils";
+import { getImageUrl, getErrorMessage } from "@/lib/utils";
 import OrderPrintInvoice from "@/components/invoice/OrderPrintInvoice";
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
 import { toast } from "sonner";
@@ -65,7 +65,7 @@ export default function AdminOrdersPage() {
       setDeleteTarget(null);
       refetch();
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to delete order");
+      toast.error(getErrorMessage(err, "Failed to delete order"));
     }
   };
 
@@ -78,7 +78,7 @@ export default function AdminOrdersPage() {
         setSelectedOrder({ ...selectedOrder, status: newStatus });
       }
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to update status");
+      toast.error(getErrorMessage(err, "Failed to update status"));
     }
   };
 

@@ -34,3 +34,27 @@ export const getImageUrl = (url?: string | null): string => {
   }
   return trimmed;
 };
+
+/**
+ * Extracts a clean, user-friendly error message from an API/RTK error
+ * and hides raw stack traces or technical Prisma/DB internals.
+ */
+export const getErrorMessage = (
+  err: unknown,
+  fallback = "Something went wrong. Please try again."
+): string => {
+  const e = err as { data?: { message?: string }; message?: string } | undefined;
+  const raw = e?.data?.message || e?.message || "";
+  if (!raw || typeof raw !== "string") return fallback;
+
+  const isTechnical =
+    raw.includes("prisma.") ||
+    raw.includes("PrismaClient") ||
+    raw.includes("TypeError:") ||
+    raw.includes("ReferenceError:") ||
+    raw.includes("MongoServerError") ||
+    raw.includes("ECONNREFUSED") ||
+    raw.length > 220;
+
+  return isTechnical ? fallback : raw;
+};
