@@ -185,7 +185,7 @@ export default function Footer() {
             <div className="flex items-center gap-4 text-white">
               {/* Instagram */}
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/xovaarfashion?lqvp=dGZtczBxZHdjbWJz&utm_source=qr"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-[#16A34A] transition-colors"
@@ -198,7 +198,7 @@ export default function Footer() {
 
               {/* TikTok */}
               <a
-                href="https://tiktok.com"
+                href="https://www.tiktok.com/@xovaarfashion?_r=1&_t=ZS-9BxNkaOFwRD"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-[#16A34A] transition-colors"
@@ -209,48 +209,9 @@ export default function Footer() {
                 </svg>
               </a>
 
-              {/* Facebook */}
-              <a
-                href="https://www.facebook.com/share/1A6Fj1hPfs"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#16A34A] transition-colors"
-                aria-label="Facebook"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-              </a>
-
-              {/* X / Twitter */}
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#16A34A] transition-colors"
-                aria-label="X"
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-
-              {/* Pinterest */}
-              <a
-                href="https://pinterest.com"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#16A34A] transition-colors"
-                aria-label="Pinterest"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.08 3.16 9.42 7.63 11.16-.11-.95-.2-2.4.04-3.44.22-.94 1.4-5.96 1.4-5.96s-.36-.72-.36-1.78c0-1.67.97-2.91 2.17-2.91 1.02 0 1.52.77 1.52 1.69 0 1.03-.66 2.57-.99 4-.28 1.2.6 2.18 1.78 2.18 2.14 0 3.79-2.26 3.79-5.52 0-2.89-2.07-4.9-5.04-4.9-3.43 0-5.45 2.57-5.45 5.23 0 1.04.4 2.15.9 2.76.1.12.11.23.08.35-.09.38-.3 1.2-.34 1.36-.05.23-.18.28-.41.17-1.52-.71-2.47-2.93-2.47-4.71 0-3.84 2.79-7.37 8.05-7.37 4.23 0 7.51 3.01 7.51 7.04 0 4.2-2.65 7.58-6.33 7.58-1.24 0-2.4-.64-2.8-1.41l-.76 2.9c-.28 1.07-1.03 2.4-1.54 3.23 1.13.35 2.33.54 3.58.54 6.63 0 12-5.37 12-12S18.63 0 12 0z" />
-                </svg>
-              </a>
-
               {/* YouTube */}
               <a
-                href="https://youtube.com"
+                href="https://youtube.com/@xovaarfashion?si=I4r907ImWIgyHKOq"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-[#16A34A] transition-colors"
@@ -300,42 +261,6 @@ export default function Footer() {
               </a>
             </div>
 
-            {/* Mobile App Download Badges */}
-            <div className="flex items-center gap-2 pt-1">
-              <a
-                href="https://play.google.com"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 bg-black text-white px-2 py-1 rounded-sm border border-neutral-700 hover:bg-neutral-900 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M3.6 1.7L14.4 12 3.6 22.3c-.4-.3-.6-.8-.6-1.5V3.2c0-.7.2-1.2.6-1.5zM15.8 13.3l2.8 2.7-14.7 8.3 11.9-11zm2.8-2.6l-2.8 2.6-11.9-11 14.7 8.4zm.8.8c.4.3.6.7.6 1.2s-.2.9-.6 1.2l-2 1.3-2.3-2.2 2.3-2.2 2 1.3z" />
-                </svg>
-                <div className="flex flex-col text-left leading-none">
-                  <span className="text-[6px] text-neutral-400 uppercase">
-                    GET IT ON
-                  </span>
-                  <span className="text-[9px] font-semibold">Google Play</span>
-                </div>
-              </a>
-
-              <a
-                href="https://apple.com/app-store"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 bg-black text-white px-2 py-1 rounded-sm border border-neutral-700 hover:bg-neutral-900 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.89c.63-.78 1.06-1.85.94-2.93-.93.04-2.02.63-2.67 1.4-.58.68-1.09 1.77-.95 2.82 1.03.08 2.06-.52 2.68-1.29z" />
-                </svg>
-                <div className="flex flex-col text-left leading-none">
-                  <span className="text-[6px] text-neutral-400 uppercase">
-                    Download on the
-                  </span>
-                  <span className="text-[9px] font-semibold">App Store</span>
-                </div>
-              </a>
-            </div>
           </div>
         </div>
       </div>
