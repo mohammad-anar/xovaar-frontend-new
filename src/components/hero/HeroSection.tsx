@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import BottomTicker from "./BottomTicker";
@@ -22,7 +22,8 @@ export default function HeroSection() {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [lensSlide, setLensSlide] = useState<HeroBannerSlide | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
+  const dragStartX = useRef<number | null>(null);
+  const dragDeltaX = useRef<number>(0);
 
   const hasMultipleSlides = slides.length > 1;
 
@@ -36,16 +37,39 @@ export default function HeroSection() {
     setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
   }, [hasMultipleSlides, slides.length]);
 
-  // Auto-play slider with smooth fade transitions every 5 seconds if multiple slides
+  // Auto-play slider continuously (does not pause on hover)
   useEffect(() => {
-    if (!hasMultipleSlides || isPaused) return;
+    if (!hasMultipleSlides) return;
 
     const interval = setInterval(() => {
       nextSlide();
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [hasMultipleSlides, isPaused, nextSlide]);
+  }, [hasMultipleSlides, nextSlide]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragStartX.current = e.clientX;
+    dragDeltaX.current = 0;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    dragDeltaX.current = e.clientX - dragStartX.current;
+  };
+
+  const handlePointerEnd = () => {
+    if (dragStartX.current === null) return;
+    const delta = dragDeltaX.current;
+    dragStartX.current = null;
+    dragDeltaX.current = 0;
+
+    if (delta > 45) {
+      prevSlide();
+    } else if (delta < -45) {
+      nextSlide();
+    }
+  };
 
   const currentSlide = slides[currentIndex] || slides[0];
   const isLeftAligned =
@@ -91,18 +115,17 @@ export default function HeroSection() {
   }
 
   return (
-    <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full max-w-full overflow-hidden flex flex-col select-none"
-    >
-      {/* Banner Slide Area: Aspect Video on mobile, Full Screen min-height minus 104px on desktop (reduced by 40px) */}
-      <div className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] flex flex-col justify-between overflow-hidden">
+    <section className="relative w-full max-w-full overflow-hidden flex flex-col select-none">
+      {/* Banner Slide Area: Drag left/right to slide */}
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        className="relative w-full aspect-video md:aspect-auto md:min-h-[calc(100vh-104px)] md:h-[calc(100vh-104px)] flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y"
+      >
         {/* Background Slides with Fade-In Transition */}
-        <div
-          onClick={handleBannerClick}
-          className="absolute inset-0 z-0 cursor-pointer group"
-        >
+        <div className="absolute inset-0 z-0 group">
           {slides.map((slide, index) => {
             const isActive = index === currentIndex;
             return (
@@ -142,7 +165,7 @@ export default function HeroSection() {
               <ZoomIn size={11} className="sm:w-3.5 sm:h-3.5 group-hover/lens:scale-110 transition-transform" />
             </div>
             <span className="font-bold tracking-tight pr-1">
-              Product Lens
+              View Details
             </span>
           </button>
         </div>
@@ -177,9 +200,8 @@ export default function HeroSection() {
 
         {/* Main Hero Content: Left or Right aligned depending on slide design */}
         <div
-          onClick={handleBannerClick}
           className={`relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-10 lg:px-16 flex-1 flex items-end ${isLeftAligned ? "justify-start" : "justify-end"
-            } pb-3 sm:pb-8 md:pb-14 cursor-pointer`}
+            } pb-3 sm:pb-8 md:pb-14 pointer-events-none`}
         >
           <div
             className={`${isLeftAligned ? "text-left" : "text-right"
@@ -198,13 +220,20 @@ export default function HeroSection() {
               className={`mt-1 sm:mt-2 md:mt-3 flex items-center ${isLeftAligned ? "justify-start" : "justify-end"
                 }`}
             >
-              <span className="inline-flex items-center gap-2 bg-black/65 hover:bg-black/85 backdrop-blur-md text-white text-[10px] sm:text-xs md:text-sm font-semibold tracking-wide px-3 py-1 sm:px-4 sm:py-1.5 rounded-full border border-white/25 shadow-md transition-all duration-200 hover:scale-105 group/btn">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleBannerClick();
+                }}
+                className="pointer-events-auto inline-flex items-center gap-2 bg-black/65 hover:bg-black/85 backdrop-blur-md text-white text-[10px] sm:text-xs md:text-sm font-semibold tracking-wide px-3 py-1 sm:px-4 sm:py-1.5 rounded-full border border-white/25 shadow-md transition-all duration-200 hover:scale-105 group/btn cursor-pointer"
+              >
                 <span>Click to view</span>
                 <MoveRight
                   size={15}
                   className="transition-transform duration-200 group-hover/btn:translate-x-1 stroke-[2.2]"
                 />
-              </span>
+              </button>
             </div>
           </div>
         </div>
