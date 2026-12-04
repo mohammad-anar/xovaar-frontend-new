@@ -116,16 +116,8 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200/70 select-none shadow-2xs">
         <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 md:h-16 gap-3">
-            {/* Left: Mobile hamburger & Logo */}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-1.5 text-neutral-700 hover:text-black focus:outline-none"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-              </button>
+            {/* Left: Logo */}
+            <div className="flex items-center">
               <XovaarLogo />
             </div>
 
@@ -317,6 +309,16 @@ export default function Navbar() {
                   </span>
                 </button>
               </div>
+
+              {/* Mobile Hamburger Menu (far right on mobile) */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-1.5 -mr-1.5 text-neutral-700 hover:text-black focus:outline-none cursor-pointer"
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
             </div>
           </div>
         </div>
