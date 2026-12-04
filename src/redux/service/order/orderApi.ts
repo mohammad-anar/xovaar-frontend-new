@@ -124,6 +124,14 @@ export const orderApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["orders", "analytics"],
     }),
+
+    deleteOrder: builder.mutation<{ success: boolean; data: OrderData }, string>({
+      query: (id) => ({
+        url: `/orders/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["orders", "invoices", "analytics"],
+    }),
   }),
 });
 
@@ -133,6 +141,7 @@ export const {
   useGetOrderByNumberOrIdQuery,
   useCreateOrderMutation,
   useUpdateOrderStatusMutation,
+  useDeleteOrderMutation,
 } = orderApi;
 
 export default orderApi;

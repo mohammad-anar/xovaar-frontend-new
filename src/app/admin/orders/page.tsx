@@ -16,10 +16,14 @@ import {
   X,
   Package,
   Printer,
+  Trash2,
+  Loader2,
+  AlertTriangle,
 } from "lucide-react";
 import {
   useGetOrdersQuery,
   useUpdateOrderStatusMutation,
+  useDeleteOrderMutation,
   OrderData,
   OrderStatus,
 } from "@/redux/service/order/orderApi";
@@ -37,6 +41,7 @@ export default function AdminOrdersPage() {
     status: statusFilter !== "All" ? statusFilter : undefined,
   });
   const [updateStatus] = useUpdateOrderStatusMutation();
+  const [deleteOrder, { isLoading: isDeleting }] = useDeleteOrderMutation();
 
   const orders: OrderData[] = apiOrders?.data || [];
 
@@ -44,6 +49,25 @@ export default function AdminOrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
   // Order selected specifically for 1-page printable invoice
   const [invoiceOrder, setInvoiceOrder] = useState<OrderData | null>(null);
+  // Order pending delete confirmation modal
+  const [deleteTarget, setDeleteTarget] = useState<OrderData | null>(null);
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || isDeleting) return;
+    try {
+      await deleteOrder(deleteTarget.id).unwrap();
+      toast.success(
+        `Order ${deleteTarget.orderNumber || deleteTarget.id} deleted successfully`
+      );
+      if (selectedOrder?.id === deleteTarget.id) {
+        setSelectedOrder(null);
+      }
+      setDeleteTarget(null);
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to delete order");
+    }
+  };
 
   const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
     try {
@@ -289,6 +313,14 @@ export default function AdminOrdersPage() {
                         >
                           <Printer size={12} />
                           <span>Print</span>
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(order)}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1.5 rounded transition-colors cursor-pointer"
+                          title="Delete order"
+                        >
+                          <Trash2 size={12} />
+                          <span>Delete</span>
                         </button>
                       </div>
                     </td>
@@ -551,6 +583,73 @@ export default function AdminOrdersPage() {
                   <span>Print Invoice</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Confirm Delete Order Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-neutral-200 max-w-md w-full p-6 shadow-2xl animate-in zoom-in-95 duration-150">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-neutral-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={18} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold uppercase tracking-tight text-neutral-900">
+                    Delete Order?
+                  </h3>
+                  <p className="text-[11px] text-neutral-500">
+                    {deleteTarget.orderNumber || deleteTarget.id}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                className="text-neutral-400 hover:text-black p-1 disabled:opacity-40"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="py-4 text-xs text-neutral-600 space-y-1.5">
+              <p>
+                Are you sure you want to permanently delete the order for{" "}
+                <span className="font-bold text-neutral-900">
+                  {deleteTarget.customerName}
+                </span>
+                ?
+              </p>
+              <p className="text-[11px] text-red-600 font-medium">
+                This action cannot be undone and will also remove its items and invoice.
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-neutral-100 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 border border-neutral-300 text-xs font-bold uppercase tracking-wider text-neutral-700 hover:bg-neutral-100 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+              >
+                {isDeleting ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <Trash2 size={13} />
+                )}
+                <span>{isDeleting ? "Deleting..." : "Confirm Delete"}</span>
+              </button>
             </div>
           </div>
         </div>
