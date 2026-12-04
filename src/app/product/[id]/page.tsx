@@ -48,7 +48,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductPage({
+async function ProductPageContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -78,19 +78,29 @@ export default async function ProductPage({
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-white">
-      {/* Product JSON-LD Structured Data for Meta Ads & Google Rich Snippets */}
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <ProductDetailsClient productId={id} />
+    </>
+  );
+}
 
+export default function ProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <main className="min-h-screen flex flex-col bg-white">
       {/* Top Main Navbar */}
       <Navbar />
 
       {/* Product Details Section */}
       <Suspense fallback={<ProductDetailSkeleton />}>
-        <ProductDetailsClient productId={id} />
+        <ProductPageContent params={params} />
       </Suspense>
 
       {/* Website Footer */}

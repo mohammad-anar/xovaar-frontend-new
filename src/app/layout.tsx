@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "@/redux/ReduxProvider";
@@ -84,7 +85,9 @@ export default function RootLayout({
       >
         <ReduxProvider>
           <GlobalSiteLoader />
-          <PageTransition>{children}</PageTransition>
+          <Suspense fallback={<div className="flex-1 flex flex-col w-full" />}>
+            <PageTransition>{children}</PageTransition>
+          </Suspense>
           <Toaster richColors position="bottom-right" closeButton />
           <FloatingWhatsApp />
         </ReduxProvider>
