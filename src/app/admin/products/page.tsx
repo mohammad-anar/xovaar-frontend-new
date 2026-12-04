@@ -17,6 +17,7 @@ import {
   UploadCloud,
   ImagePlus,
   Camera,
+  Loader2,
 } from "lucide-react";
 import {
   useGetProductsQuery,
@@ -40,7 +41,10 @@ export default function AdminProductsPage() {
   const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
   const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
   const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
-  const [uploadImage] = useUploadProductImageMutation();
+  const [uploadImage, { isLoading: isUploading }] = useUploadProductImageMutation();
+  const [uploadingSlot, setUploadingSlot] = useState<"primary" | "secondary" | "additional" | null>(null);
+
+  const isSaving = isCreating || isUpdating;
 
   const products: ProductItem[] = apiProducts?.data || [];
   const categories = apiCategories?.data || [];
@@ -77,53 +81,59 @@ export default function AdminProductsPage() {
   const secondaryFileRef = useRef<HTMLInputElement>(null);
   const additionalFileRef = useRef<HTMLInputElement>(null);
 
-  const handleFileUpload = (
+  const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     type: "primary" | "secondary" | "additional"
   ) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    if (type === "additional") {
-      Array.from(files).forEach((file) => {
+    setUploadingSlot(type);
+    try {
+      if (type === "additional") {
+        let uploadedCount = 0;
+        for (const file of Array.from(files)) {
+          if (!file.type.startsWith("image/")) {
+            toast.error(`"${file.name}" is not a valid image file (JPG, PNG, WebP)`);
+            continue;
+          }
+          const formData = new FormData();
+          formData.append("image", file);
+          const res = await uploadImage(formData).unwrap();
+          if (res?.data?.imageUrl) {
+            setAdditionalImages((prev) => [...prev, res.data.imageUrl]);
+            uploadedCount++;
+          }
+        }
+        if (uploadedCount > 0) {
+          toast.success(`${uploadedCount} additional gallery image(s) uploaded!`);
+        }
+      } else {
+        const file = files[0];
         if (!file.type.startsWith("image/")) {
-          toast.error("Please upload valid image files (JPG, PNG, WebP)");
+          toast.error("Please upload a valid image file (JPG, PNG, WebP)");
           return;
         }
-        const reader = new FileReader();
-        reader.onload = (uploadEvent) => {
-          const result = uploadEvent.target?.result as string;
-          if (result) {
-            setAdditionalImages((prev) => [...prev, result]);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      toast.success("Additional gallery image(s) uploaded!");
-    } else {
-      const file = files[0];
-      if (!file.type.startsWith("image/")) {
-        toast.error("Please upload a valid image file (JPG, PNG, WebP)");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (uploadEvent) => {
-        const result = uploadEvent.target?.result as string;
-        if (result) {
+        const formData = new FormData();
+        formData.append("image", file);
+        const res = await uploadImage(formData).unwrap();
+        if (res?.data?.imageUrl) {
           if (type === "primary") {
-            setPrimaryImage(result);
+            setPrimaryImage(res.data.imageUrl);
             toast.success("1st Image (Primary Cover) uploaded!");
           } else {
-            setSecondaryImage(result);
+            setSecondaryImage(res.data.imageUrl);
             toast.success("2nd Image (Hover Close-Shot) uploaded!");
           }
         }
-      };
-      reader.readAsDataURL(file);
+      }
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to upload image. Please try again.");
+    } finally {
+      setUploadingSlot(null);
+      // Reset input value so re-selecting same file fires onChange
+      e.target.value = "";
     }
-
-    // Reset input value so re-selecting same file fires onChange
-    e.target.value = "";
   };
 
   const removeAdditionalImage = (index: number) => {
@@ -203,8 +213,10 @@ export default function AdminProductsPage() {
     setIsModalOpen(true);
   };
 
-  const handleSaveProduct = (e: React.FormEvent) => {
+  const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (isSaving || isUploading) return;
 
     if (!formTitle.trim() || !formPrice.trim()) {
       toast.error("Please provide product title and price");
@@ -233,58 +245,50 @@ export default function AdminProductsPage() {
     const matchingCat = categories.find((c) => c.name.toLowerCase() === formSubCategory.toLowerCase() || c.slug === formSubCategory.toLowerCase()) || categories[0];
     const categoryId = matchingCat?.id || "640000000000000000000001";
 
-    if (editingProduct) {
-      // Update
-      updateProduct({
-        id: editingProduct?.id,
-        title: formTitle.trim(),
-        price: priceNum,
-        originalPrice: origPriceNum,
-        imageUrl: primaryImage,
-        images: allImages,
-        categoryId: editingProduct?.categoryId || categoryId,
-        subCategory: formSubCategory,
-        description: formDescription.trim(),
-        fabricComposition: formFabricComposition.trim() || undefined,
-        inStock: formInStock,
-        freeDelivery: formFreeDelivery,
-        sizes: selectedSizes,
-      })
-        .unwrap()
-        .then(() => {
-          toast.success("Product updated successfully!");
-          refetch();
-        })
-        .catch((err: any) => {
-          toast.error(err?.data?.message || "Failed to update product");
-        });
-    } else {
-      // Create
-      createProduct({
-        title: formTitle.trim(),
-        price: priceNum,
-        originalPrice: origPriceNum,
-        imageUrl: primaryImage,
-        images: allImages,
-        categoryId,
-        subCategory: formSubCategory,
-        inStock: formInStock,
-        freeDelivery: formFreeDelivery,
-        sizes: selectedSizes,
-        description: formDescription.trim(),
-        fabricComposition: formFabricComposition.trim() || undefined,
-      })
-        .unwrap()
-        .then(() => {
-          toast.success("New product published successfully!");
-          refetch();
-        })
-        .catch((err: any) => {
-          toast.error(err?.data?.message || "Failed to publish product");
-        });
-    }
+    try {
+      if (editingProduct) {
+        await updateProduct({
+          id: editingProduct?.id,
+          title: formTitle.trim(),
+          price: priceNum,
+          originalPrice: origPriceNum,
+          imageUrl: primaryImage,
+          images: allImages,
+          categoryId: editingProduct?.categoryId || categoryId,
+          subCategory: formSubCategory,
+          description: formDescription.trim(),
+          fabricComposition: formFabricComposition.trim() || undefined,
+          inStock: formInStock,
+          freeDelivery: formFreeDelivery,
+          sizes: selectedSizes,
+        }).unwrap();
+        toast.success("Product updated successfully!");
+      } else {
+        await createProduct({
+          title: formTitle.trim(),
+          price: priceNum,
+          originalPrice: origPriceNum,
+          imageUrl: primaryImage,
+          images: allImages,
+          categoryId,
+          subCategory: formSubCategory,
+          inStock: formInStock,
+          freeDelivery: formFreeDelivery,
+          sizes: selectedSizes,
+          description: formDescription.trim(),
+          fabricComposition: formFabricComposition.trim() || undefined,
+        }).unwrap();
+        toast.success("New product published successfully!");
+      }
 
-    setIsModalOpen(false);
+      refetch();
+      setIsModalOpen(false);
+    } catch (err: any) {
+      toast.error(
+        err?.data?.message ||
+          (editingProduct ? "Failed to update product" : "Failed to publish product")
+      );
+    }
   };
 
   const handleDelete = async (id: string, title: string) => {
@@ -530,8 +534,10 @@ export default function AdminProductsPage() {
                 {editingProduct ? "Edit Product Details" : "Add New Apparel Product"}
               </h3>
               <button
+                type="button"
+                disabled={isSaving}
                 onClick={() => setIsModalOpen(false)}
-                className="text-neutral-400 hover:text-black p-1"
+                className="text-neutral-400 hover:text-black p-1 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <X size={20} />
               </button>
@@ -768,14 +774,18 @@ export default function AdminProductsPage() {
                       </div>
                     ) : (
                       <div
-                        onClick={() => primaryFileRef.current?.click()}
+                        onClick={() => !isUploading && primaryFileRef.current?.click()}
                         className="w-full aspect-[3/4] border-2 border-dashed border-neutral-300 hover:border-[#166534] rounded-xs flex flex-col items-center justify-center p-4 text-center cursor-pointer bg-white transition-colors group"
                       >
                         <div className="w-10 h-10 rounded-full bg-[#f0fdf4] text-[#166534] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                          <UploadCloud size={20} />
+                          {uploadingSlot === "primary" ? (
+                            <Loader2 size={20} className="animate-spin" />
+                          ) : (
+                            <UploadCloud size={20} />
+                          )}
                         </div>
                         <span className="text-xs font-bold text-neutral-800">
-                          Upload 1st Image
+                          {uploadingSlot === "primary" ? "Uploading..." : "Upload 1st Image"}
                         </span>
                         <span className="text-[10px] text-neutral-400 mt-0.5">
                           Main static card view
@@ -824,14 +834,18 @@ export default function AdminProductsPage() {
                       </div>
                     ) : (
                       <div
-                        onClick={() => secondaryFileRef.current?.click()}
+                        onClick={() => !isUploading && secondaryFileRef.current?.click()}
                         className="w-full aspect-[3/4] border-2 border-dashed border-neutral-300 hover:border-[#166534] rounded-xs flex flex-col items-center justify-center p-4 text-center cursor-pointer bg-white transition-colors group"
                       >
                         <div className="w-10 h-10 rounded-full bg-[#f0fdf4] text-[#166534] flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                          <UploadCloud size={20} />
+                          {uploadingSlot === "secondary" ? (
+                            <Loader2 size={20} className="animate-spin" />
+                          ) : (
+                            <UploadCloud size={20} />
+                          )}
                         </div>
                         <span className="text-xs font-bold text-neutral-800">
-                          Upload 2nd Image
+                          {uploadingSlot === "secondary" ? "Uploading..." : "Upload 2nd Image"}
                         </span>
                         <span className="text-[10px] text-neutral-400 mt-0.5">
                           Bottom-to-top slide on hover
@@ -877,12 +891,19 @@ export default function AdminProductsPage() {
 
                     <button
                       type="button"
+                      disabled={isUploading}
                       onClick={() => additionalFileRef.current?.click()}
-                      className="w-16 h-20 border-2 border-dashed border-neutral-300 hover:border-[#166534] rounded-xs flex flex-col items-center justify-center text-neutral-500 hover:text-[#166534] bg-white transition-colors cursor-pointer shrink-0"
+                      className="w-16 h-20 border-2 border-dashed border-neutral-300 hover:border-[#166534] rounded-xs flex flex-col items-center justify-center text-neutral-500 hover:text-[#166534] bg-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                       title="Add more angles"
                     >
-                      <ImagePlus size={18} />
-                      <span className="text-[9px] font-bold mt-1 uppercase">+ Add</span>
+                      {uploadingSlot === "additional" ? (
+                        <Loader2 size={18} className="animate-spin" />
+                      ) : (
+                        <ImagePlus size={18} />
+                      )}
+                      <span className="text-[9px] font-bold mt-1 uppercase">
+                        {uploadingSlot === "additional" ? "Wait" : "+ Add"}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -918,16 +939,29 @@ export default function AdminProductsPage() {
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-neutral-100">
                 <button
                   type="button"
+                  disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-neutral-300 text-xs font-bold uppercase tracking-wider text-neutral-700 hover:bg-neutral-100 transition-colors"
+                  className="px-4 py-2 border border-neutral-300 text-xs font-bold uppercase tracking-wider text-neutral-700 hover:bg-neutral-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-[#166534] hover:bg-[#14532d] text-xs font-bold uppercase tracking-wider text-white transition-colors shadow-xs cursor-pointer"
+                  disabled={isSaving || isUploading}
+                  className="px-6 py-2 bg-[#166534] hover:bg-[#14532d] text-xs font-bold uppercase tracking-wider text-white transition-colors shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
                 >
-                  {editingProduct ? "Save Changes" : "Create Product"}
+                  {isSaving && <Loader2 size={14} className="animate-spin" />}
+                  <span>
+                    {isSaving
+                      ? editingProduct
+                        ? "Saving Changes..."
+                        : "Creating Product..."
+                      : isUploading
+                        ? "Uploading Image..."
+                        : editingProduct
+                          ? "Save Changes"
+                          : "Create Product"}
+                  </span>
                 </button>
               </div>
             </form>
