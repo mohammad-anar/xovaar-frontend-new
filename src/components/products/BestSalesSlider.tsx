@@ -16,8 +16,10 @@ export default function BestSalesSlider() {
   const products: ProductItem[] = Array.isArray(apiData?.data) ? apiData.data : [];
   const [isPaused, setIsPaused] = useState(false);
 
-  const loopProducts =
-    products.length > 0 ? [...products, ...products, ...products] : [];
+  const shouldSlide = products.length >= 4;
+  const displayProducts = shouldSlide
+    ? [...products, ...products, ...products]
+    : products;
 
   return (
     <section className="w-full bg-[#fbfbfa] py-8 md:py-12 border-b border-neutral-200/80 overflow-hidden select-none">
@@ -48,7 +50,7 @@ export default function BestSalesSlider() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 md:mb-8 text-center"
+        className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 md:mb-8 text-center"
       >
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-neutral-950 font-sans">
           NEW ARRIVAL
@@ -65,9 +67,9 @@ export default function BestSalesSlider() {
         />
       </motion.div>
 
-      {/* Infinite Card Slider Area - Moving Right to Left Very Slowly */}
-      {isLoading ? (
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Card Slider / Centered Grid Area */}
+      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
+        {isLoading ? (
           <div className="flex gap-4 sm:gap-6 overflow-hidden">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="w-[240px] sm:w-[270px] md:w-[285px] shrink-0">
@@ -75,28 +77,30 @@ export default function BestSalesSlider() {
               </div>
             ))}
           </div>
-        </div>
-      ) : loopProducts.length === 0 ? (
-        <p className="text-center text-xs text-neutral-500 py-8">
-          No new arrivals available yet.
-        </p>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative w-full overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-        >
-          <div
-            className={`cards-slider-track items-stretch gap-4 sm:gap-6 px-4 ${isPaused ? "paused" : ""
-              }`}
+        ) : displayProducts.length === 0 ? (
+          <p className="text-center text-xs text-neutral-500 py-8">
+            No new arrivals available yet.
+          </p>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="relative w-full overflow-hidden"
+            onMouseEnter={() => shouldSlide && setIsPaused(true)}
+            onMouseLeave={() => shouldSlide && setIsPaused(false)}
+            onTouchStart={() => shouldSlide && setIsPaused(true)}
+            onTouchEnd={() => shouldSlide && setIsPaused(false)}
           >
-            {loopProducts.map((product, idx) => {
+            <div
+              className={
+                shouldSlide
+                  ? `cards-slider-track items-stretch gap-4 sm:gap-6 ${isPaused ? "paused" : ""}`
+                  : "flex flex-wrap items-stretch justify-center gap-4 sm:gap-6"
+              }
+            >
+              {displayProducts.map((product, idx) => {
               const primaryImage = getImageUrl(product?.imageUrl || product?.images?.[0] || "/products/product-1.jpg");
               const secondaryImage = getImageUrl(
                 product?.images && product?.images.length > 1
@@ -177,9 +181,10 @@ export default function BestSalesSlider() {
                 </Link>
               );
             })}
-          </div>
-        </motion.div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </div>
     </section>
   );
 }
