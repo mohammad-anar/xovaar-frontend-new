@@ -48,6 +48,7 @@ export default function AdminProductsPage() {
 
   const products: ProductItem[] = apiProducts?.data || [];
   const categories = apiCategories?.data || [];
+  const activeCategories = categories.filter((c) => c?.status !== "INACTIVE");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [subCategoryFilter, setSubCategoryFilter] = useState("all");
@@ -163,7 +164,7 @@ export default function AdminProductsPage() {
     setPrimaryImage("");
     setSecondaryImage("");
     setAdditionalImages([]);
-    setFormSubCategory("Drop-Shoulder T-Shirt");
+    setFormSubCategory(activeCategories[0]?.name || "");
     setFormDescription(
       "Crafted with 240 GSM ultra-combed ring-spun cotton for an elevated streetwear drape."
     );
@@ -185,7 +186,7 @@ export default function AdminProductsPage() {
     setPrimaryImage(prim);
     setSecondaryImage(sec);
     setAdditionalImages(others);
-    setFormSubCategory(p?.subCategory || "Drop-Shoulder T-Shirt");
+    setFormSubCategory(p?.subCategory || activeCategories[0]?.name || "");
     setFormDescription(p?.description || "");
 
     // Extract HTML string or convert object to HTML string
@@ -220,6 +221,11 @@ export default function AdminProductsPage() {
 
     if (!formTitle.trim() || !formPrice.trim()) {
       toast.error("Please provide product title and price");
+      return;
+    }
+
+    if (!formSubCategory.trim()) {
+      toast.error("Please select a sub-category (create one in Categories first if empty)");
       return;
     }
 
@@ -569,9 +575,21 @@ export default function AdminProductsPage() {
                     onChange={(e: any) => setFormSubCategory(e.target.value)}
                     className="w-full bg-[#fbf9f6] border border-neutral-200 px-3.5 py-2 text-xs text-neutral-900 focus:outline-none focus:border-neutral-900"
                   >
-                    <option value="Drop-Shoulder T-Shirt">Drop-Shoulder T-Shirt</option>
-                    <option value="Sweat Shirt">Sweat Shirt</option>
-                    <option value="Hoodie">Hoodie</option>
+                    {activeCategories.length === 0 ? (
+                      <option value="">No categories found — create one first</option>
+                    ) : (
+                      activeCategories.map((cat) => (
+                        <option key={cat.id} value={cat.name}>
+                          {cat.name}
+                        </option>
+                      ))
+                    )}
+                    {formSubCategory &&
+                      !activeCategories.some(
+                        (cat) => cat.name.toLowerCase() === formSubCategory.toLowerCase()
+                      ) && (
+                        <option value={formSubCategory}>{formSubCategory}</option>
+                      )}
                   </select>
                 </div>
 
