@@ -4,6 +4,7 @@ export interface ProductItem {
   id: string;
   title: string;
   slug?: string;
+  sku?: string | null;
   price: number;
   originalPrice?: number | null;
   imageUrl: string;

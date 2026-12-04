@@ -130,6 +130,7 @@ export default function CheckoutClient() {
         paymentMethod: paymentMethod === "cod" ? "COD" : paymentMethod.toUpperCase(),
         items: cartItems.map((item) => ({
           productId: item.id && /^[0-9a-fA-F]{24}$/.test(item.id) ? item.id : undefined,
+          sku: item.sku || undefined,
           title: item.title,
           price: item.price,
           imageUrl: item.imageUrl,

@@ -108,6 +108,7 @@ export default function ProductDetailsClient({ productId }: { productId: string 
     dispatch(
       addToCart({
         id: product?.id,
+        sku: product?.sku,
         title: product?.title,
         price: product?.price,
         imageUrl: activeImage,
@@ -126,6 +127,7 @@ export default function ProductDetailsClient({ productId }: { productId: string 
     dispatch(
       addToCart({
         id: product?.id,
+        sku: product?.sku,
         title: product?.title,
         price: product?.price,
         imageUrl: activeImage,

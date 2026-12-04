@@ -43,6 +43,7 @@ export default function ProductCard({ product }: { product: ProductItem }) {
     dispatch(
       addToCart({
         id: product?.id,
+        sku: product?.sku,
         title: product?.title,
         price: product?.price,
         imageUrl: primaryImage,
@@ -64,6 +65,7 @@ export default function ProductCard({ product }: { product: ProductItem }) {
     dispatch(
       addToCart({
         id: product?.id,
+        sku: product?.sku,
         title: product?.title,
         price: product?.price,
         imageUrl: primaryImage,

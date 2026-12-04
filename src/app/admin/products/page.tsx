@@ -59,6 +59,7 @@ export default function AdminProductsPage() {
 
   // Form State for Add / Edit
   const [formTitle, setFormTitle] = useState("");
+  const [formSku, setFormSku] = useState("");
   const [formPrice, setFormPrice] = useState("");
   const [formOriginalPrice, setFormOriginalPrice] = useState("");
   const [primaryImage, setPrimaryImage] = useState("");
@@ -159,6 +160,7 @@ export default function AdminProductsPage() {
   const openAddModal = () => {
     setEditingProduct(null);
     setFormTitle("");
+    setFormSku("");
     setFormPrice("");
     setFormOriginalPrice("");
     setPrimaryImage("");
@@ -178,6 +180,7 @@ export default function AdminProductsPage() {
   const openEditModal = (p: ProductItem) => {
     setEditingProduct(p);
     setFormTitle(p?.title || "");
+    setFormSku(p?.sku || "");
     setFormPrice((p?.price ?? "").toString());
     setFormOriginalPrice((p?.originalPrice || (p?.price ? p.price + 200 : "")).toString());
     const prim = p?.imageUrl || (p?.images && p.images[0]) || "";
@@ -256,6 +259,7 @@ export default function AdminProductsPage() {
         await updateProduct({
           id: editingProduct?.id,
           title: formTitle.trim(),
+          sku: formSku.trim() || null,
           price: priceNum,
           originalPrice: origPriceNum,
           imageUrl: primaryImage,
@@ -272,6 +276,7 @@ export default function AdminProductsPage() {
       } else {
         await createProduct({
           title: formTitle.trim(),
+          sku: formSku.trim() || undefined,
           price: priceNum,
           originalPrice: origPriceNum,
           imageUrl: primaryImage,
@@ -451,7 +456,7 @@ export default function AdminProductsPage() {
                               {p?.title || "—"}
                             </div>
                             <div className="text-[10px] text-neutral-400 mt-0.5">
-                              ID: {p?.id} &bull; Sizes: {p.sizes?.join(", ") || "S-XXL"}
+                              {p?.sku ? `SKU: ${p.sku}` : `ID: ${p?.id}`} &bull; Sizes: {p.sizes?.join(", ") || "S-XXL"}
                             </div>
                           </div>
                         </div>
@@ -550,18 +555,32 @@ export default function AdminProductsPage() {
             </div>
 
             <form onSubmit={handleSaveProduct} className="space-y-4">
-              {/* Product Title */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-                  Product Title *
-                </label>
-                <input
-                  type="text"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="e.g. Men Oversized Drop-Shoulder Tee - Sand"
-                  className="w-full bg-[#fbf9f6] border border-neutral-200 px-3.5 py-2 text-xs text-neutral-900 focus:outline-none focus:border-neutral-900"
-                />
+              {/* Product Title & Unique SKU */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                    Product Title *
+                  </label>
+                  <input
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="e.g. Men Oversized Drop-Shoulder Tee - Sand"
+                    className="w-full bg-[#fbf9f6] border border-neutral-200 px-3.5 py-2 text-xs text-neutral-900 focus:outline-none focus:border-neutral-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                    SKU (Unique Code)
+                  </label>
+                  <input
+                    type="text"
+                    value={formSku}
+                    onChange={(e) => setFormSku(e.target.value)}
+                    placeholder="e.g. XV-TS-001"
+                    className="w-full bg-[#fbf9f6] border border-neutral-200 px-3.5 py-2 text-xs font-mono text-neutral-900 focus:outline-none focus:border-neutral-900"
+                  />
+                </div>
               </div>
 
               {/* SubCategory & Stock */}

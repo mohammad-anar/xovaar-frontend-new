@@ -7,6 +7,7 @@ import { OrderStatus } from "@/services/adminStore";
 
 export interface InvoiceItem {
   id?: string;
+  sku?: string | null;
   title: string;
   price: number;
   quantity: number;
@@ -188,7 +189,12 @@ export default function OrderPrintInvoice({ order }: OrderPrintInvoiceProps) {
                       {idx + 1}
                     </td>
                     <td className="py-2 px-2.5 font-bold text-neutral-900 whitespace-normal break-words leading-tight">
-                      {item.title}
+                      <div>{item.title}</div>
+                      {item?.sku && (
+                        <div className="text-[9.5px] font-mono font-semibold text-neutral-500 mt-0.5">
+                          SKU: {item.sku}
+                        </div>
+                      )}
                     </td>
                     <td className="py-2 px-2.5 text-center font-bold text-neutral-800">
                       <span className="inline-block bg-neutral-100 border border-neutral-300 px-1.5 py-0.5 rounded text-[9.5px]">

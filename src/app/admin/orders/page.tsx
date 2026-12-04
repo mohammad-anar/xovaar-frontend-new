@@ -440,6 +440,12 @@ export default function AdminOrdersPage() {
                         <p className="font-bold text-neutral-900 line-clamp-1">{it.title}</p>
                         <p className="text-[11px] text-neutral-400">
                           Size: {it.size} &bull; Qty: {it.quantity} &bull; ৳ {it?.price?.toLocaleString()} each
+                          {it?.sku && (
+                            <>
+                              {" "}
+                              &bull; <span className="font-mono font-bold text-neutral-700">SKU: {it.sku}</span>
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>

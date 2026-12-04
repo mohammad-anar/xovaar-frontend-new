@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface CartItem {
   id: string;
+  sku?: string | null;
   title: string;
   price: number;
   imageUrl: string;

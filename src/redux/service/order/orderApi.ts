@@ -16,6 +16,7 @@ export type OrderStatus =
 export interface OrderItem {
   id: string;
   productId?: string;
+  sku?: string | null;
   title: string;
   price: number;
   imageUrl?: string;
@@ -66,6 +67,7 @@ export interface CreateOrderPayload {
   isManual?: boolean;
   items: Array<{
     productId?: string;
+    sku?: string | null;
     title: string;
     price: number;
     imageUrl?: string;
