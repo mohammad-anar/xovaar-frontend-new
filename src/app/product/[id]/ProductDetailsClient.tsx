@@ -28,15 +28,17 @@ import { toast } from "sonner";
 export default function ProductDetailsClient({ productId }: { productId: string }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { data: apiData, isLoading } = useGetProductByIdQuery(productId);
+  const { data: apiData, isLoading, isFetching } = useGetProductByIdQuery(productId);
 
   const product: ProductItem | null = apiData?.data || null;
 
   const rawGallery =
     product?.images && product?.images.length > 0
       ? product?.images
-      : [product?.imageUrl || "/products/product-1.jpg"];
-  const galleryImages = rawGallery.map((img) => getImageUrl(img));
+      : product?.imageUrl
+        ? [product.imageUrl]
+        : [];
+  const galleryImages = rawGallery.map((img) => getImageUrl(img)).filter(Boolean);
 
   const [activeImage, setActiveImage] = useState(galleryImages[0]);
   const [selectedSize, setSelectedSize] = useState<string>(
@@ -149,7 +151,7 @@ export default function ProductDetailsClient({ productId }: { productId: string 
     );
   };
 
-  if (isLoading) {
+  if (isLoading || (!product && isFetching)) {
     return <ProductDetailSkeleton />;
   }
 
