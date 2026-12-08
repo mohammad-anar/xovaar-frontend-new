@@ -40,27 +40,9 @@ import { useGetDashboardOverviewQuery } from "@/redux/service/analytics/analytic
 import { MetricGridSkeleton } from "@/components/skeleton/MetricCardSkeleton";
 import TableSkeleton from "@/components/skeleton/TableSkeleton";
 
-// Chart Data
-const REVENUE_DATA = [
-  { day: "Mon", revenue: 14200, orders: 12 },
-  { day: "Tue", revenue: 18500, orders: 15 },
-  { day: "Wed", revenue: 12300, orders: 9 },
-  { day: "Thu", revenue: 24800, orders: 20 },
-  { day: "Fri", revenue: 29500, orders: 24 },
-  { day: "Sat", revenue: 38200, orders: 31 },
-  { day: "Sun", revenue: 31900, orders: 26 },
-];
-
-const STATUS_DATA = [
-  { name: "Delivered", value: 45, color: "#10b981" },
-  { name: "In Transit", value: 25, color: "#3b82f6" },
-  { name: "Processing", value: 20, color: "#f59e0b" },
-  { name: "Pending", value: 10, color: "#ef4444" },
-];
-
 export default function AdminOverviewPage() {
   const [mounted, setMounted] = useState(false);
-  const { data: overviewResponse } = useGetDashboardOverviewQuery();
+  const { data: overviewResponse, isLoading: isOverviewLoading } = useGetDashboardOverviewQuery();
   const { data: productsResponse } = useGetProductsQuery();
   const overview = overviewResponse?.data;
   const products: ProductItem[] = productsResponse?.data || [];
@@ -70,17 +52,41 @@ export default function AdminOverviewPage() {
   }, []);
 
   const totalRevenue = overview?.totalRevenue ?? 0;
+  const revenueGrowthPercent = overview?.revenueGrowthPercent ?? 0;
   const totalOrdersCount = overview?.totalOrders ?? 0;
   const pendingOrdersCount = overview?.pendingOrders ?? 0;
   const lowStockCount = overview?.lowStockCount ?? 0;
+  const totalCustomers = overview?.totalCustomers ?? 0;
   const recentOrders = overview?.recentOrders ?? [];
+  const weeklyTrend = overview?.weeklyTrend ?? [];
+  const statusData = overview?.orderStatusBreakdown ?? [];
+  const topProducts = overview?.topProducts && overview.topProducts.length > 0
+    ? overview.topProducts
+    : products.slice(0, 4).map((p) => ({
+        id: p.id,
+        title: p.title,
+        subCategory: p.subCategory,
+        price: p.price,
+        imageUrl: p.imageUrl,
+        inStock: p.inStock ?? true,
+        stockQuantity: p.stockQuantity ?? 0,
+        soldUnits: 0,
+        revenue: 0,
+      }));
+
+  const growthLabel =
+    revenueGrowthPercent > 0
+      ? `+${revenueGrowthPercent}% vs prev 30d`
+      : revenueGrowthPercent < 0
+      ? `${revenueGrowthPercent}% vs prev 30d`
+      : "0% vs prev 30d";
 
   const kpis = [
     {
       title: "Total Revenue",
       value: `৳ ${totalRevenue.toLocaleString()}`,
-      change: "+18.4%",
-      isPositive: true,
+      change: growthLabel,
+      isPositive: revenueGrowthPercent >= 0,
       icon: DollarSign,
       sub: "Total non-canceled sales",
     },
@@ -101,16 +107,16 @@ export default function AdminOverviewPage() {
       sub: "Items under 5 units",
     },
     {
-      title: "System Status",
-      value: "Live",
-      change: "Connected",
+      title: "Registered Customers",
+      value: totalCustomers.toLocaleString(),
+      change: "Active accounts",
       isPositive: true,
       icon: Users,
-      sub: "Production API synced",
+      sub: "Verified customer profiles",
     },
   ];
 
-  if (!mounted) {
+  if (!mounted || isOverviewLoading) {
     return (
       <div className="space-y-6 select-none animate-pulse">
         <div className="bg-white border border-neutral-200/90 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
@@ -223,7 +229,7 @@ export default function AdminOverviewPage() {
             {mounted ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
-                  data={REVENUE_DATA}
+                  data={weeklyTrend}
                   margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
                 >
                   <defs>
@@ -243,7 +249,9 @@ export default function AdminOverviewPage() {
                     stroke="#9ca3af"
                     fontSize={11}
                     tickLine={false}
-                    tickFormatter={(val) => `৳${val / 1000}k`}
+                    tickFormatter={(val) =>
+                      val >= 1000 ? `৳${(val / 1000).toFixed(1)}k` : `৳${val}`
+                    }
                   />
                   <Tooltip
                     contentStyle={{
@@ -284,11 +292,11 @@ export default function AdminOverviewPage() {
             </p>
 
             <div className="h-52 w-full mt-4">
-              {mounted ? (
+              {mounted && statusData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={STATUS_DATA}
+                      data={statusData}
                       cx="50%"
                       cy="50%"
                       innerRadius={50}
@@ -296,7 +304,7 @@ export default function AdminOverviewPage() {
                       paddingAngle={4}
                       dataKey="value"
                     >
-                      {STATUS_DATA.map((entry, index) => (
+                      {statusData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
@@ -308,30 +316,39 @@ export default function AdminOverviewPage() {
                         color: "#fff",
                         fontSize: "11px",
                       }}
-                      formatter={(val: any) => [`${val}%`, "Share"]}
+                      formatter={(val: any, _name: any, props: any) => [
+                        `${val}% (${props?.payload?.count ?? 0} orders)`,
+                        props?.payload?.name || "Share",
+                      ]}
                     />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
                 <div className="h-full flex items-center justify-center text-xs text-neutral-400">
-                  Loading ratio...
+                  {mounted ? "No orders recorded yet" : "Loading ratio..."}
                 </div>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-4 border-t border-neutral-100 text-[11px]">
-            {STATUS_DATA.map((s, i) => (
-              <div key={i} className="flex items-center gap-1.5">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: s.color }}
-                />
-                <span className="text-neutral-600 font-medium truncate">
-                  {s.name} ({s.value}%)
-                </span>
-              </div>
-            ))}
+            {statusData.length > 0 ? (
+              statusData.map((s, i) => (
+                <div key={i} className="flex items-center gap-1.5">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: s.color }}
+                  />
+                  <span className="text-neutral-600 font-medium truncate">
+                    {s.name} ({s.value}%)
+                  </span>
+                </div>
+              ))
+            ) : (
+              <span className="col-span-2 text-neutral-400 text-center">
+                Order status distribution will appear once orders arrive.
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -442,7 +459,7 @@ export default function AdminOverviewPage() {
           </div>
 
           <div className="space-y-3.5">
-            {products.slice(0, 4).map((item) => (
+            {topProducts.map((item) => (
               <div
                 key={item.id}
                 className="flex items-center justify-between gap-3 pb-3 border-b border-neutral-100 last:border-0"
@@ -463,6 +480,7 @@ export default function AdminOverviewPage() {
                     </h4>
                     <span className="text-[10px] text-neutral-500 font-medium">
                       {item.subCategory}
+                      {item.soldUnits > 0 ? ` • ${item.soldUnits} sold` : ""}
                     </span>
                   </div>
                 </div>
@@ -471,8 +489,12 @@ export default function AdminOverviewPage() {
                   <div className="text-xs font-bold text-neutral-900">
                     ৳ {item.price.toLocaleString()}
                   </div>
-                  <span className="text-[10px] text-emerald-700 font-bold">
-                    In Stock
+                  <span
+                    className={`text-[10px] font-bold ${
+                      item.inStock ? "text-emerald-700" : "text-red-600"
+                    }`}
+                  >
+                    {item.inStock ? "In Stock" : "Out of Stock"}
                   </span>
                 </div>
               </div>
