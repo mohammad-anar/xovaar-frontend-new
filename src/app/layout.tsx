@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import FloatingWhatsApp from "@/components/chat/FloatingWhatsApp";
 import GlobalSiteLoader from "@/components/loader/GlobalSiteLoader";
 import PageTransition from "@/components/transition/PageTransition";
+import MetaPixel from "@/components/analytics/MetaPixel";
 import {
   BRAND_ALTERNATE_NAMES,
   CORE_SEO_KEYWORDS,
@@ -136,6 +137,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const metaPixelId =
+    process.env.META_PIXEL_ID?.trim() ||
+    process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ||
+    "";
+
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} w-full`} suppressHydrationWarning>
       <body
@@ -151,6 +157,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <ReduxProvider>
+          <Suspense fallback={null}>
+            <MetaPixel initialPixelId={metaPixelId} />
+          </Suspense>
           <GlobalSiteLoader />
           <Suspense fallback={<div className="flex-1 flex flex-col w-full" />}>
             <PageTransition>{children}</PageTransition>

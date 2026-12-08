@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks/hooks";
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils";
+import { trackPixelInitiateCheckout, trackPixelPurchase } from "@/lib/metaPixel";
 
 interface OrderSummaryData {
   orderId: string;
@@ -62,6 +63,43 @@ export default function CheckoutClient() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<OrderSummaryData | null>(null);
+  const initiateTrackedRef = useRef(false);
+  const purchaseTrackedOrderRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (cartItems.length > 0 && !confirmedOrder && !initiateTrackedRef.current) {
+      initiateTrackedRef.current = true;
+      const checkoutSubtotal = cartItems.reduce(
+        (acc, item) => acc + (item?.price || 0) * (item?.quantity || 1),
+        0
+      );
+      trackPixelInitiateCheckout({
+        value: checkoutSubtotal,
+        numItems: cartItems.reduce((acc, item) => acc + (item?.quantity || 1), 0),
+        contentIds: cartItems.map((item) => item.id),
+      });
+    }
+  }, [cartItems, confirmedOrder]);
+
+  useEffect(() => {
+    if (!confirmedOrder) return;
+    if (purchaseTrackedOrderRef.current === confirmedOrder.orderId) return;
+    purchaseTrackedOrderRef.current = confirmedOrder.orderId;
+
+    trackPixelPurchase({
+      orderId: confirmedOrder.orderId,
+      value: confirmedOrder.total,
+      currency: "BDT",
+      contentIds: confirmedOrder.items.map((item) => item.id),
+      contentNames: confirmedOrder.items.map((item) => item.title),
+      numItems: confirmedOrder.items.reduce((sum, item) => sum + (item.quantity || 1), 0),
+      contents: confirmedOrder.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity || 1,
+        item_price: item.price,
+      })),
+    });
+  }, [confirmedOrder]);
 
   // Calculations
   const subtotal = cartItems.reduce(
