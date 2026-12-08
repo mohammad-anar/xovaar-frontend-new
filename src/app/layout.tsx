@@ -24,11 +24,10 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL("https://xovaar.com"),
   title: {
-    default: "Xovaar | Minimalist-Aura & Contemporary Fashion",
+    default: "Xovaar",
     template: "%s | Xovaar",
   },
-  description:
-    "Experience signature streetwear and contemporary fashion with Xovaar. Oversized Drop-Shoulder Tees, Thermal Sweatshirts, and Heavyweight Hoodies.",
+  description: "Wear your identity, Define your style.",
   keywords: [
     "Xovaar",
     "streetwear",
@@ -50,12 +49,11 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "XOVAAR",
+    title: "Xovaar",
   },
   openGraph: {
-    title: "Xovaar | Minimalist-Aura & Contemporary Fashion",
-    description:
-      "Experience signature streetwear and contemporary fashion with Xovaar. Premium Drop-Shoulder Tees, Sweatshirts, and Hoodies.",
+    title: "Xovaar",
+    description: "Wear your identity, Define your style.",
     url: "https://xovaar.com",
     siteName: "Xovaar",
     images: [
@@ -63,7 +61,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Xovaar - Define Your Style",
+        alt: "Xovaar - Wear your identity, Define your style.",
       },
     ],
     locale: "en_US",
@@ -71,9 +69,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Xovaar | Minimalist-Aura & Contemporary Fashion",
-    description:
-      "Experience signature streetwear and contemporary fashion with Xovaar.",
+    title: "Xovaar",
+    description: "Wear your identity, Define your style.",
     images: ["/og-image.png"],
   },
 };

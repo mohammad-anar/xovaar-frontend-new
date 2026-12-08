@@ -326,7 +326,7 @@ const DEFAULT_ORDERS: AdminOrder[] = [
 
 const DEFAULT_SETTINGS: AdminSettings = {
   storeName: "Xovaar",
-  storeTagline: "Minimalist-Aura • Signature Blend of Comfort",
+  storeTagline: "Wear your identity, Define your style.",
   supportEmail: "support@xovaar.com",
   supportPhone: "01620379613",
   currency: "৳",

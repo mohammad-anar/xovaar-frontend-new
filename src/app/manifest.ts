@@ -2,10 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "XOVAAR | Minimalist-Aura & Contemporary Fashion",
-    short_name: "XOVAAR",
-    description:
-      "Experience signature streetwear and contemporary fashion with Xovaar. Oversized Drop-Shoulder Tees, Thermal Sweatshirts, and Heavyweight Hoodies.",
+    name: "Xovaar",
+    short_name: "Xovaar",
+    description: "Wear your identity, Define your style.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
