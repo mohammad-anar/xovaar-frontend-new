@@ -154,3 +154,64 @@ export function buildProductSeo(product: SeoProductInput | null, idOrSlug: strin
     subCategory,
   };
 }
+
+export interface SeoBlogInput {
+  id?: string;
+  slug?: string | null;
+  title?: string | null;
+  shortDescription?: string | null;
+  content?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  tags?: string[] | null;
+  coverImage?: string | null;
+  authorName?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export function buildBlogSeo(blog: SeoBlogInput | null, slug: string) {
+  const rawTitle = blog?.metaTitle?.trim() || blog?.title?.trim() || "Journal & Blog";
+  const seoTitle = rawTitle.toLowerCase().includes("xovaar")
+    ? rawTitle
+    : `${rawTitle} | ${SITE_NAME}`;
+
+  const rawDesc =
+    blog?.metaDescription?.trim() ||
+    blog?.shortDescription?.trim() ||
+    (blog?.content ? stripHtml(blog.content) : "");
+
+  const trimmedDesc =
+    rawDesc.length > 155 ? `${rawDesc.slice(0, 152).trim()}...` : rawDesc;
+
+  const seoDescription = trimmedDesc
+    ? `${trimmedDesc} — ${SITE_NAME} (Xovar).`
+    : `Read ${rawTitle} on ${SITE_NAME} (Xovar) Blog. ${SITE_TAGLINE}`;
+
+  const canonicalUrl = `${SITE_URL}/blogs/${blog?.slug || slug}`;
+  const blogKeywords = Array.from(
+    new Set(
+      [
+        ...(blog?.title
+          ? [
+              blog.title,
+              `${blog.title} ${SITE_NAME}`,
+              `${blog.title} Xovar`,
+              `${blog.title} Bangladesh`,
+            ]
+          : []),
+        ...(Array.isArray(blog?.tags) ? blog.tags : []),
+        ...CORE_SEO_KEYWORDS.slice(0, 18),
+      ].filter(Boolean)
+    )
+  );
+
+  return {
+    rawTitle,
+    seoTitle,
+    seoDescription,
+    canonicalUrl,
+    blogKeywords,
+    shareImage: SHARE_IMAGE_PATH,
+  };
+}

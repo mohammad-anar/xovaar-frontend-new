@@ -5,7 +5,7 @@ import Footer from "@/components/footer/Footer";
 import FloatingChat from "@/components/chat/FloatingChat";
 import BlogDetailsClient from "./BlogDetailsClient";
 import { getImageUrl } from "@/lib/utils";
-import { SHARE_IMAGE_PATH, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { buildBlogSeo, SHARE_IMAGE_PATH, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.xovaar.com/api/v1";
 
@@ -29,25 +29,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const blog = await fetchBlogForSeo(slug);
-
-  const title = blog?.metaTitle || (blog?.title ? `${blog.title} | ${SITE_NAME} Blog` : `${SITE_NAME} Blog`);
-  const description =
-    blog?.metaDescription ||
-    blog?.shortDescription ||
-    "Read the latest streetwear drops, fabric stories, and brand updates from Xovaar (Xovar).";
-  const shareImage = SHARE_IMAGE_PATH;
+  const { rawTitle, seoTitle, seoDescription, canonicalUrl, blogKeywords, shareImage } =
+    buildBlogSeo(blog, slug);
 
   return {
-    title,
-    description,
-    keywords: blog?.tags || ["Xovaar", "Xovar", "streetwear", "fashion blog", "জোভার"],
+    title: rawTitle,
+    description: seoDescription,
+    keywords: blogKeywords,
     alternates: {
-      canonical: `${SITE_URL}/blogs/${slug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
-      title,
-      description,
-      url: `${SITE_URL}/blogs/${slug}`,
+      title: seoTitle,
+      description: seoDescription,
+      url: canonicalUrl,
       siteName: SITE_NAME,
       type: "article",
       publishedTime: blog?.createdAt,
@@ -63,8 +58,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
+      title: seoTitle,
+      description: seoDescription,
       images: [shareImage],
     },
   };
@@ -77,14 +72,17 @@ async function BlogDetailsContent({
 }) {
   const { slug } = await params;
   const blog = await fetchBlogForSeo(slug);
+  const { seoDescription, canonicalUrl, blogKeywords } = buildBlogSeo(blog, slug);
 
   const jsonLd = blog
     ? {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         headline: blog.title,
-        description: blog.shortDescription,
-        image: [getImageUrl(blog.coverImage)],
+        description: seoDescription,
+        keywords: blogKeywords.join(", "),
+        url: canonicalUrl,
+        image: [blog.coverImage ? getImageUrl(blog.coverImage) : `${SITE_URL}${SHARE_IMAGE_PATH}`],
         datePublished: blog.createdAt,
         dateModified: blog.updatedAt,
         author: {
@@ -101,7 +99,7 @@ async function BlogDetailsContent({
         },
         mainEntityOfPage: {
           "@type": "WebPage",
-          "@id": `https://xovaar.com/blogs/${blog.slug}`,
+          "@id": canonicalUrl,
         },
       }
     : null;
