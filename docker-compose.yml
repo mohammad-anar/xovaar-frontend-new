@@ -9,6 +9,11 @@ services:
     restart: always
     ports:
       - "3002:3002"
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3002
