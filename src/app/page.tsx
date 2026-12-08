@@ -2,7 +2,6 @@ import Navbar from "@/components/navbar/Navbar";
 import HeroSection from "@/components/hero/HeroSection";
 import BestSalesSlider from "@/components/products/BestSalesSlider";
 import NewArrivalSection from "@/components/products/NewArrivalSection";
-import XovaarFamilySection from "@/components/home/XovaarFamilySection";
 import Footer from "@/components/footer/Footer";
 
 export default function Home() {
@@ -19,9 +18,6 @@ export default function Home() {
 
       {/* New Arrival Product Grid Section */}
       <NewArrivalSection />
-
-      {/* Xovaar's Family Moments Slider Section */}
-      <XovaarFamilySection />
 
       {/* Website Footer */}
       <Footer />
