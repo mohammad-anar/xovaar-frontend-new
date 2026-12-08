@@ -5,6 +5,7 @@ import Footer from "@/components/footer/Footer";
 import FloatingChat from "@/components/chat/FloatingChat";
 import BlogDetailsClient from "./BlogDetailsClient";
 import { getImageUrl } from "@/lib/utils";
+import { SHARE_IMAGE_PATH, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.xovaar.com/api/v1";
 
@@ -29,34 +30,34 @@ export async function generateMetadata({
   const { slug } = await params;
   const blog = await fetchBlogForSeo(slug);
 
-  const title = blog?.metaTitle || (blog?.title ? `${blog.title} | XOVAAR Blog` : "XOVAAR Blog");
+  const title = blog?.metaTitle || (blog?.title ? `${blog.title} | ${SITE_NAME} Blog` : `${SITE_NAME} Blog`);
   const description =
     blog?.metaDescription ||
     blog?.shortDescription ||
-    "Read the latest streetwear drops, fabric stories, and brand updates from XOVAAR.";
-  const ogImage = blog?.coverImage ? getImageUrl(blog.coverImage) : "/og-image.png";
+    "Read the latest streetwear drops, fabric stories, and brand updates from Xovaar (Xovar).";
+  const shareImage = SHARE_IMAGE_PATH;
 
   return {
     title,
     description,
-    keywords: blog?.tags || ["XOVAAR", "streetwear", "fashion blog"],
+    keywords: blog?.tags || ["Xovaar", "Xovar", "streetwear", "fashion blog", "জোভার"],
     alternates: {
-      canonical: `https://xovaar.com/blogs/${slug}`,
+      canonical: `${SITE_URL}/blogs/${slug}`,
     },
     openGraph: {
       title,
       description,
-      url: `https://xovaar.com/blogs/${slug}`,
-      siteName: "XOVAAR",
+      url: `${SITE_URL}/blogs/${slug}`,
+      siteName: SITE_NAME,
       type: "article",
       publishedTime: blog?.createdAt,
       modifiedTime: blog?.updatedAt,
       images: [
         {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: blog?.title || "XOVAAR Blog",
+          url: shareImage,
+          width: 512,
+          height: 512,
+          alt: blog?.title || `${SITE_NAME} Blog`,
         },
       ],
     },
@@ -64,7 +65,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: [shareImage],
     },
   };
 }
@@ -92,10 +93,10 @@ async function BlogDetailsContent({
         },
         publisher: {
           "@type": "Organization",
-          name: "XOVAAR",
+          name: SITE_NAME,
           logo: {
             "@type": "ImageObject",
-            url: "https://xovaar.com/logo.png",
+            url: `${SITE_URL}${SHARE_IMAGE_PATH}`,
           },
         },
         mainEntityOfPage: {

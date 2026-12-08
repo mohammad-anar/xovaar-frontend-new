@@ -2,10 +2,23 @@ import React from "react";
 import type { Metadata } from "next";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
+import { CORE_SEO_KEYWORDS, SHARE_IMAGE_PATH, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | XOVAAR",
-  description: "Find answers regarding delivery timelines, sizing, returns, and ordering with XOVAAR.",
+  title: "Frequently Asked Questions",
+  description: `Find answers regarding delivery timelines, sizing, returns, and ordering with ${SITE_NAME} (Xovar / জোভার). ${SITE_TAGLINE}`,
+  keywords: CORE_SEO_KEYWORDS,
+  alternates: {
+    canonical: `${SITE_URL}/faqs`,
+  },
+  openGraph: {
+    title: `FAQs | ${SITE_NAME}`,
+    description: `Delivery timelines, sizing, returns, and ordering at ${SITE_NAME} (Xovar).`,
+    url: `${SITE_URL}/faqs`,
+    siteName: SITE_NAME,
+    images: [{ url: SHARE_IMAGE_PATH, width: 512, height: 512, alt: `${SITE_NAME} FAQs` }],
+    type: "website",
+  },
 };
 
 const FAQS_DATA = [
@@ -32,6 +45,10 @@ const FAQS_DATA = [
   {
     q: "What happens if I ordered without creating an account?",
     a: "When you place an order as a guest, our platform automatically sets up your secure account linked to your phone number and generates your tax invoice so you never lose track of past purchases.",
+  },
+  {
+    q: "How can I find official Xovaar (Xovar / জোভার) products online?",
+    a: "Our official store is xovaar.com (sometimes searched as Xovar, Xobar, Jobar, Jovar, Jovaar, or জোভার / জোবার). You can search any product directly by its exact title in our Shop search bar or on Google.",
   },
 ];
 

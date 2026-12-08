@@ -2,11 +2,23 @@ import React from "react";
 import type { Metadata } from "next";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
+import { CORE_SEO_KEYWORDS, SHARE_IMAGE_PATH, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Xovaar | Contemporary Artisanal Fashion",
-  description:
-    "Discover Xovaar - redefining Bangladeshi streetwear with minimalist aura, precision tailoring, and heavyweight fabric engineering.",
+  description: `Discover ${SITE_NAME} (Xovar / জোভার) - ${SITE_TAGLINE} Redefining Bangladeshi streetwear with precision tailoring and heavyweight fabric engineering.`,
+  keywords: CORE_SEO_KEYWORDS,
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
+  openGraph: {
+    title: `About ${SITE_NAME}`,
+    description: `${SITE_TAGLINE} Discover ${SITE_NAME} (Xovar) contemporary streetwear from Bangladesh.`,
+    url: `${SITE_URL}/about`,
+    siteName: SITE_NAME,
+    images: [{ url: SHARE_IMAGE_PATH, width: 512, height: 512, alt: `About ${SITE_NAME}` }],
+    type: "website",
+  },
 };
 
 export default function AboutPage() {

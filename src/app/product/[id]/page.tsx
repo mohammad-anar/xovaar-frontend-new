@@ -1,49 +1,76 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import FloatingChat from "@/components/chat/FloatingChat";
 import ProductDetailsClient from "./ProductDetailsClient";
 import ProductDetailSkeleton from "@/components/skeleton/ProductDetailSkeleton";
+import { getImageUrl } from "@/lib/utils";
+import {
+  buildProductSeo,
+  SHARE_IMAGE_PATH,
+  SITE_NAME,
+  SITE_URL,
+  type SeoProductInput,
+} from "@/lib/seo";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.xovaar.com/api/v1";
+
+async function fetchProductForSeo(id: string): Promise<SeoProductInput | null> {
+  try {
+    const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.data || null;
+  } catch {
+    return null;
+  }
+}
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
-}) {
+}): Promise<Metadata> {
   const { id } = await params;
-  const title = "Product Details | XOVAAR";
-  const description =
-    "Signature contemporary streetwear engineered with heavyweight fabric by XOVAAR.";
-  const imageUrl = "/og-image.png";
+  const product = await fetchProductForSeo(id);
+  const { seoTitle, seoDescription, canonicalUrl, productKeywords } = buildProductSeo(product, id);
 
   return {
-    title,
-    description,
+    title: product?.title || "Product Details",
+    description: seoDescription,
+    keywords: productKeywords,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      title,
-      description,
-      url: `https://xovaar.com/product/${id}`,
-      siteName: "XOVAAR",
+      title: seoTitle,
+      description: seoDescription,
+      url: canonicalUrl,
+      siteName: SITE_NAME,
       images: [
         {
-          url: imageUrl,
-          width: 1200,
-          height: 1200,
-          alt: "XOVAAR Fashion",
+          url: SHARE_IMAGE_PATH,
+          width: 512,
+          height: 512,
+          alt: seoTitle,
         },
       ],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
-      images: [imageUrl],
+      title: seoTitle,
+      description: seoDescription,
+      images: [SHARE_IMAGE_PATH],
     },
     other: {
       "product:price:currency": "BDT",
-      "product:availability": "in stock",
-      "product:brand": "XOVAAR",
+      ...(typeof product?.price === "number" ? { "product:price:amount": String(product.price) } : {}),
+      "product:availability": product?.inStock === false ? "out of stock" : "in stock",
+      "product:brand": SITE_NAME,
     },
   };
 }
@@ -54,25 +81,40 @@ async function ProductPageContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const product = await fetchProductForSeo(id);
+  const { seoDescription, canonicalUrl, categoryName } = buildProductSeo(product, id);
+
+  const productImages =
+    product?.images && product.images.length > 0
+      ? product.images.map((img) => getImageUrl(img))
+      : product?.imageUrl
+      ? [getImageUrl(product.imageUrl)]
+      : [`${SITE_URL}${SHARE_IMAGE_PATH}`];
 
   const jsonLd = {
     "@context": "https://schema.org/",
     "@type": "Product",
-    name: "XOVAAR Contemporary Fashion",
-    image: ["https://xovaar.com/og-image.png"],
-    description: "Signature contemporary streetwear engineered by XOVAAR.",
+    name: product?.title || `${SITE_NAME} Streetwear`,
+    image: productImages,
+    description: seoDescription,
+    category: categoryName,
+    ...(product?.sku ? { sku: product.sku } : {}),
     brand: {
       "@type": "Brand",
-      name: "XOVAAR",
+      name: SITE_NAME,
     },
     offers: {
       "@type": "Offer",
+      url: canonicalUrl,
       priceCurrency: "BDT",
-      price: 1250,
-      availability: "https://schema.org/InStock",
+      price: typeof product?.price === "number" ? product.price : 1250,
+      availability:
+        product?.inStock === false
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock",
       seller: {
         "@type": "Organization",
-        name: "XOVAAR",
+        name: SITE_NAME,
       },
     },
   };

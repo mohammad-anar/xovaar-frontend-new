@@ -1,0 +1,156 @@
+export const SITE_URL = "https://xovaar.com";
+export const SITE_NAME = "Xovaar";
+export const SITE_TAGLINE = "Wear your identity, Define your style.";
+export const SHARE_IMAGE_PATH = "/favicon.png";
+export const FAVICON_ICO_PATH = "/favicon.ico";
+
+/**
+ * Primary brand keywords ("Xovaar", "Xovar"), phonetic/misspelling variations,
+ * Bangla transliterations & search terms, and category/intent keywords.
+ */
+export const BRAND_ALTERNATE_NAMES = [
+  "Xovar",
+  "Xobar",
+  "Jobar",
+  "Jovar",
+  "Jovaar",
+  "Zovaar",
+  "Zovar",
+  "Xovaar Fashion",
+  "Xovar Fashion",
+  "জোভার",
+  "জোবার",
+  "জোয়ার",
+  "ক্সোভার",
+  "জোভার ফ্যাশন",
+];
+
+export const CORE_SEO_KEYWORDS = [
+  // Primary brand keywords
+  "Xovaar",
+  "Xovar",
+  "Xovaar Bangladesh",
+  "Xovar Bangladesh",
+  "Xovaar fashion",
+  "Xovar fashion",
+  "Xovaar clothing",
+  "Xovaar online shop",
+  // Phonetic & common spelling variations
+  "Xobar",
+  "Jobar",
+  "Jovar",
+  "Jovaar",
+  "Zovaar",
+  "Zovar",
+  "Jobar fashion",
+  "Jovar fashion",
+  "Jovaar Bangladesh",
+  "Xobar clothing",
+  // Bangla brand & fashion keywords
+  "জোভার",
+  "জোবার",
+  "জোয়ার",
+  "ক্সোভার",
+  "জোভার ফ্যাশন",
+  "জোভার বাংলাদেশ",
+  "জোবার ক্লথিং",
+  "টি-শার্ট",
+  "ড্রপ শোল্ডার টি-শার্ট",
+  "ওভারসাইজড টি-শার্ট",
+  "হুডি",
+  "সোয়েটশার্ট",
+  "স্ট্রিটওয়্যার বাংলাদেশ",
+  "ছেলেদের টি-শার্ট",
+  "মেয়েদের টি-শার্ট",
+  // Category & commercial intent keywords
+  "drop-shoulder t-shirt Bangladesh",
+  "oversized tee Dhaka",
+  "heavyweight hoodie Bangladesh",
+  "thermal sweatshirt",
+  "streetwear Bangladesh",
+  "contemporary fashion Bangladesh",
+  "premium t-shirt online BD",
+  "Wear your identity Define your style",
+];
+
+export interface SeoProductInput {
+  id?: string;
+  slug?: string | null;
+  title?: string | null;
+  description?: string | null;
+  price?: number | null;
+  originalPrice?: number | null;
+  category?: string | { name?: string | null; slug?: string | null } | null;
+  subCategory?: string | null;
+  inStock?: boolean | null;
+  sku?: string | null;
+  imageUrl?: string | null;
+  images?: string[] | null;
+}
+
+const stripHtml = (value: string): string =>
+  value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+export function getCategoryName(category: SeoProductInput["category"]): string {
+  if (!category) return "Streetwear";
+  if (typeof category === "string") return category;
+  return category.name || "Streetwear";
+}
+
+export function buildProductSeo(product: SeoProductInput | null, idOrSlug: string) {
+  const title = product?.title?.trim();
+  const categoryName = getCategoryName(product?.category);
+  const subCategory = product?.subCategory?.trim() || "";
+  const canonicalSegment = product?.slug || idOrSlug;
+  const canonicalUrl = `${SITE_URL}/product/${canonicalSegment}`;
+
+  const seoTitle = title
+    ? `${title} | ${SITE_NAME}`
+    : `Product Details | ${SITE_NAME}`;
+
+  const rawDescription = product?.description ? stripHtml(product.description) : "";
+  const trimmedDesc =
+    rawDescription.length > 120
+      ? `${rawDescription.slice(0, 117).trim()}...`
+      : rawDescription;
+
+  const pricePart =
+    typeof product?.price === "number" && product.price > 0
+      ? `Price ৳${product.price.toLocaleString("en-US")}. `
+      : "";
+
+  const seoDescription = title
+    ? `${title}${subCategory ? ` (${subCategory})` : ""} by ${SITE_NAME} (Xovar). ${pricePart}${
+        trimmedDesc ? `${trimmedDesc} ` : ""
+      }${SITE_TAGLINE}`.trim()
+    : `Shop contemporary ${categoryName.toLowerCase()} at ${SITE_NAME} (Xovar). ${SITE_TAGLINE}`;
+
+  const productKeywords = Array.from(
+    new Set(
+      [
+        ...(title
+          ? [
+              title,
+              `${title} ${SITE_NAME}`,
+              `${title} Xovar`,
+              `${title} Bangladesh`,
+              `${title} price in Bangladesh`,
+            ]
+          : []),
+        ...(subCategory ? [subCategory, `${subCategory} ${SITE_NAME}`] : []),
+        categoryName,
+        ...CORE_SEO_KEYWORDS.slice(0, 22),
+      ].filter(Boolean)
+    )
+  );
+
+  return {
+    seoTitle,
+    seoDescription,
+    canonicalUrl,
+    productKeywords,
+    shareImage: SHARE_IMAGE_PATH,
+    categoryName,
+    subCategory,
+  };
+}

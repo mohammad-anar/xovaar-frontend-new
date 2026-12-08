@@ -4,18 +4,28 @@ import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import FloatingChat from "@/components/chat/FloatingChat";
 import BlogsClient from "./BlogsClient";
+import { CORE_SEO_KEYWORDS, SHARE_IMAGE_PATH, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "XOVAAR Journal & Blog | Streetwear Stories, Drops & Events",
-  description:
-    "Explore XOVAAR editorial stories, new apparel drops, fabric guides, lookbooks, and brand events.",
+  title: "Journal & Blog | Streetwear Stories, Drops & Events",
+  description: `Explore ${SITE_NAME} (Xovar) editorial stories, new apparel drops, fabric guides, lookbooks, and brand events. ${SITE_TAGLINE}`,
+  keywords: CORE_SEO_KEYWORDS,
+  alternates: {
+    canonical: `${SITE_URL}/blogs`,
+  },
   openGraph: {
-    title: "XOVAAR Journal & Blog",
-    description:
-      "Explore XOVAAR editorial stories, new apparel drops, fabric guides, lookbooks, and brand events.",
-    url: "https://xovaar.com/blogs",
-    siteName: "XOVAAR",
+    title: `${SITE_NAME} Journal & Blog`,
+    description: `Explore ${SITE_NAME} (Xovar) editorial stories, new apparel drops, fabric guides, lookbooks, and brand events.`,
+    url: `${SITE_URL}/blogs`,
+    siteName: SITE_NAME,
+    images: [{ url: SHARE_IMAGE_PATH, width: 512, height: 512, alt: `${SITE_NAME} Blog` }],
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} Journal & Blog`,
+    description: `Explore ${SITE_NAME} (Xovar) editorial stories, new apparel drops, fabric guides, lookbooks, and brand events.`,
+    images: [SHARE_IMAGE_PATH],
   },
 };
 

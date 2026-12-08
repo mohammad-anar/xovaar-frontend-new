@@ -7,6 +7,14 @@ import { Toaster } from "sonner";
 import FloatingWhatsApp from "@/components/chat/FloatingWhatsApp";
 import GlobalSiteLoader from "@/components/loader/GlobalSiteLoader";
 import PageTransition from "@/components/transition/PageTransition";
+import {
+  BRAND_ALTERNATE_NAMES,
+  CORE_SEO_KEYWORDS,
+  SHARE_IMAGE_PATH,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+} from "@/lib/seo";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -22,21 +30,30 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://xovaar.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Xovaar",
-    template: "%s | Xovaar",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "Wear your identity, Define your style.",
-  keywords: [
-    "Xovaar",
-    "streetwear",
-    "drop-shoulder t-shirt",
-    "sweatshirts",
-    "hoodies",
-    "bangladesh fashion",
-    "oversized tee",
-  ],
+  description: SITE_TAGLINE,
+  keywords: CORE_SEO_KEYWORDS,
+  alternates: {
+    canonical: SITE_URL,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -49,19 +66,19 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Xovaar",
+    title: SITE_NAME,
   },
   openGraph: {
-    title: "Xovaar",
-    description: "Wear your identity, Define your style.",
-    url: "https://xovaar.com",
-    siteName: "Xovaar",
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Xovaar - Wear your identity, Define your style.",
+        url: SHARE_IMAGE_PATH,
+        width: 512,
+        height: 512,
+        alt: `${SITE_NAME} - ${SITE_TAGLINE}`,
       },
     ],
     locale: "en_US",
@@ -69,9 +86,48 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Xovaar",
-    description: "Wear your identity, Define your style.",
-    images: ["/og-image.png"],
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+    images: [SHARE_IMAGE_PATH],
+  },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  alternateName: BRAND_ALTERNATE_NAMES,
+  url: SITE_URL,
+  logo: `${SITE_URL}${SHARE_IMAGE_PATH}`,
+  description: SITE_TAGLINE,
+  sameAs: [
+    "https://www.instagram.com/xovaarfashion",
+    "https://www.tiktok.com/@xovaarfashion",
+    "https://youtube.com/@xovaarfashion",
+  ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+8801620379613",
+    contactType: "customer service",
+    areaServed: "BD",
+    availableLanguage: ["en", "bn"],
+  },
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  alternateName: BRAND_ALTERNATE_NAMES,
+  url: SITE_URL,
+  description: SITE_TAGLINE,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${SITE_URL}/shop?search={search_term_string}`,
+    },
+    "query-input": "required name=search_term_string",
   },
 };
 
@@ -86,6 +142,14 @@ export default function RootLayout({
         className="min-h-screen w-full flex flex-col font-sans antialiased text-[#111111] bg-white selection:bg-neutral-900 selection:text-white"
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <ReduxProvider>
           <GlobalSiteLoader />
           <Suspense fallback={<div className="flex-1 flex flex-col w-full" />}>
