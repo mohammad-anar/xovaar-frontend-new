@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   ChevronDown,
   AlertCircle,
+  BookOpen,
 } from "lucide-react";
 import XovaarLogo from "./XovaarLogo";
 import { useGetNavCategoriesQuery } from "@/redux/service/banner/bannerApi";
@@ -152,8 +153,23 @@ export default function Navbar() {
                 <span>Shop Now</span>
               </Link>
 
-              {/* Action items: Profile/Login, Wishlist, Bag Drawer */}
+              {/* Action items: Blog, Profile/Login, Wishlist, Bag Drawer */}
               <div className="flex items-center gap-4 sm:gap-5 md:gap-6">
+                {/* Blog Link (Right side, next to Login) */}
+                <Link
+                  href="/blogs"
+                  className="flex flex-col items-center group cursor-pointer focus:outline-none"
+                  title="Read XOVAAR Blog & News"
+                >
+                  <BookOpen
+                    size={17}
+                    className="text-neutral-800 stroke-[1.8] group-hover:scale-110 transition-transform"
+                  />
+                  <span className="text-[10px] text-neutral-800 font-bold tracking-tight mt-0.5">
+                    Blog
+                  </span>
+                </Link>
+
                 {/* Profile or Login Trigger */}
                 {!user ? (
                   <button
@@ -366,15 +382,25 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Shop Now Primary Button in Mobile Menu */}
-            <Link
-              href="/shop"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full h-9 border border-black bg-transparent text-black hover:bg-black hover:text-white text-xs font-bold uppercase tracking-wider rounded-none flex items-center justify-center gap-2 transition-all duration-200 mb-3"
-            >
-              <ShoppingBag size={14} />
-              <span>Shop Now</span>
-            </Link>
+            {/* Shop Now & Blog Links in Mobile Menu */}
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <Link
+                href="/shop"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-9 border border-black bg-transparent text-black hover:bg-black hover:text-white text-xs font-bold uppercase tracking-wider rounded-none flex items-center justify-center gap-1.5 transition-all duration-200"
+              >
+                <ShoppingBag size={14} />
+                <span>Shop Now</span>
+              </Link>
+              <Link
+                href="/blogs"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-9 border border-[#166534] bg-[#f0fdf4] text-[#166534] hover:bg-[#166534] hover:text-white text-xs font-bold uppercase tracking-wider rounded-none flex items-center justify-center gap-1.5 transition-all duration-200"
+              >
+                <BookOpen size={14} />
+                <span>Blog</span>
+              </Link>
+            </div>
 
             <div className="flex flex-col space-y-2.5">
               {categories.map((cat) => (

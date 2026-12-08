@@ -14,6 +14,7 @@ import {
   Settings,
   Image as ImageIcon,
   Camera,
+  FileText,
   ExternalLink,
   LogOut,
   X,
@@ -61,6 +62,12 @@ const NAV_ITEMS = [
     name: "Xovaar Community",
     href: "/admin/community",
     icon: Camera,
+    badge: null,
+  },
+  {
+    name: "Blogs (SEO)",
+    href: "/admin/blogs",
+    icon: FileText,
     badge: null,
   },
   {

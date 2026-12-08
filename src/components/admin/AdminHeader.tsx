@@ -116,6 +116,7 @@ export default function AdminHeader({ onOpenMobile }: AdminHeaderProps) {
     if (pathname.includes("/admin/categories")) return "Categories & Sub-Categories";
     if (pathname.includes("/admin/banners")) return "Hero Banners";
     if (pathname.includes("/admin/community")) return "Xovaar Community";
+    if (pathname.includes("/admin/blogs")) return "Blog Management";
     if (pathname.includes("/admin/orders")) return "Order Management";
     if (pathname.includes("/admin/users")) return "User & Customer Management";
     if (pathname.includes("/admin/settings")) return "Settings & Admin Profile";
