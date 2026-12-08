@@ -46,6 +46,12 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "XOVAAR",
+  },
   openGraph: {
     title: "Xovaar | Minimalist-Aura & Contemporary Fashion",
     description:
