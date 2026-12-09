@@ -19,10 +19,13 @@ import {
   Trash2,
   Loader2,
   AlertTriangle,
+  Pencil,
+  Check,
 } from "lucide-react";
 import {
   useGetOrdersQuery,
   useUpdateOrderStatusMutation,
+  useUpdateOrderAddressMutation,
   useDeleteOrderMutation,
   OrderData,
   OrderStatus,
@@ -41,16 +44,46 @@ export default function AdminOrdersPage() {
     status: statusFilter !== "All" ? statusFilter : undefined,
   });
   const [updateStatus] = useUpdateOrderStatusMutation();
+  const [updateOrderAddress, { isLoading: isUpdatingAddress }] = useUpdateOrderAddressMutation();
   const [deleteOrder, { isLoading: isDeleting }] = useDeleteOrderMutation();
 
   const orders: OrderData[] = apiOrders?.data || [];
 
   // Selected order for full view modal
   const [selectedOrder, setSelectedOrder] = useState<OrderData | null>(null);
+  const [isEditingAddress, setIsEditingAddress] = useState(false);
+  const [editedAddress, setEditedAddress] = useState("");
   // Order selected specifically for 1-page printable invoice
   const [invoiceOrder, setInvoiceOrder] = useState<OrderData | null>(null);
   // Order pending delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<OrderData | null>(null);
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setEditedAddress(selectedOrder.deliveryAddress || "");
+      setIsEditingAddress(false);
+    }
+  }, [selectedOrder?.id]);
+
+  const handleSaveAddress = async () => {
+    if (!selectedOrder || isUpdatingAddress) return;
+    const trimmed = editedAddress.trim();
+    if (trimmed.length < 3) {
+      toast.error("Please enter a valid delivery address (at least 3 characters).");
+      return;
+    }
+    try {
+      const res = await updateOrderAddress({
+        id: selectedOrder.id,
+        deliveryAddress: trimmed,
+      }).unwrap();
+      setSelectedOrder(res.data || { ...selectedOrder, deliveryAddress: trimmed });
+      setIsEditingAddress(false);
+      toast.success("Delivery address updated successfully");
+    } catch (err: any) {
+      toast.error(getErrorMessage(err, "Failed to update delivery address"));
+    }
+  };
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget || isDeleting) return;
@@ -235,7 +268,16 @@ export default function AdminOrdersPage() {
                         )}
                       </div>
                       <div className="text-[10px] text-neutral-400 mt-0.5">
-                        {order?.createdAt ? new Date(order.createdAt).toLocaleDateString() : "—"}
+                        {order?.createdAt
+                          ? new Date(order.createdAt).toLocaleString("en-BD", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: true,
+                            })
+                          : "—"}
                       </div>
                     </td>
 
@@ -347,7 +389,16 @@ export default function AdminOrdersPage() {
                   {selectedOrder.orderNumber || selectedOrder.id}
                 </h3>
                 <p className="text-xs text-neutral-400 mt-0.5">
-                  Placed on {new Date(selectedOrder.createdAt).toLocaleDateString()} &bull; Payment via {selectedOrder.paymentMethod}
+                  Placed on{" "}
+                  {new Date(selectedOrder.createdAt).toLocaleString("en-BD", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}{" "}
+                  &bull; Payment via {selectedOrder.paymentMethod}
                 </p>
               </div>
 
@@ -362,12 +413,64 @@ export default function AdminOrdersPage() {
             {/* Customer & Delivery Box */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#faf6f2] border border-[#eadece] mb-6 text-xs text-neutral-700">
               <div>
-                <div className="font-bold text-neutral-900 uppercase text-[10px] tracking-wider mb-1 flex items-center gap-1.5">
-                  <MapPin size={13} className="text-[#166534]" /> Customer Address
+                <div className="font-bold text-neutral-900 uppercase text-[10px] tracking-wider mb-1 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5">
+                    <MapPin size={13} className="text-[#166534]" /> Customer Address
+                  </span>
+                  {!isEditingAddress && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditedAddress(selectedOrder.deliveryAddress || "");
+                        setIsEditingAddress(true);
+                      }}
+                      className="inline-flex items-center gap-1 text-[10px] font-bold text-[#166534] hover:underline cursor-pointer normal-case tracking-normal"
+                    >
+                      <Pencil size={11} /> Edit
+                    </button>
+                  )}
                 </div>
                 <p className="font-semibold text-neutral-900">{selectedOrder.customerName}</p>
-                <p>{selectedOrder.deliveryAddress}</p>
-                <p className="flex items-center gap-1 text-neutral-600 mt-1">
+                {isEditingAddress ? (
+                  <div className="mt-1.5 space-y-2">
+                    <textarea
+                      rows={3}
+                      value={editedAddress}
+                      onChange={(e) => setEditedAddress(e.target.value)}
+                      className="w-full bg-white border border-neutral-300 px-2.5 py-1.5 text-xs text-neutral-900 focus:outline-none focus:border-neutral-900 rounded-xs"
+                      placeholder="Enter delivery address..."
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isUpdatingAddress}
+                        onClick={handleSaveAddress}
+                        className="inline-flex items-center gap-1 bg-[#166534] hover:bg-[#14532d] disabled:opacity-60 text-white text-[11px] font-bold px-2.5 py-1 cursor-pointer"
+                      >
+                        {isUpdatingAddress ? (
+                          <Loader2 size={11} className="animate-spin" />
+                        ) : (
+                          <Check size={11} />
+                        )}
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isUpdatingAddress}
+                        onClick={() => {
+                          setEditedAddress(selectedOrder.deliveryAddress || "");
+                          setIsEditingAddress(false);
+                        }}
+                        className="inline-flex items-center gap-1 border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-[11px] font-bold px-2.5 py-1 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-0.5">{selectedOrder.deliveryAddress}</p>
+                )}
+                <p className="flex items-center gap-1 text-neutral-600 mt-1.5">
                   <PhoneCall size={12} /> {selectedOrder.phoneNumber}
                 </p>
               </div>

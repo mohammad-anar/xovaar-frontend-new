@@ -127,6 +127,18 @@ export const orderApi = baseApi.injectEndpoints({
       invalidatesTags: ["orders", "analytics"],
     }),
 
+    updateOrderAddress: builder.mutation<
+      { success: boolean; data: OrderData },
+      { id: string; deliveryAddress: string }
+    >({
+      query: ({ id, deliveryAddress }) => ({
+        url: `/orders/${id}/address`,
+        method: "PATCH",
+        body: { deliveryAddress },
+      }),
+      invalidatesTags: ["orders"],
+    }),
+
     deleteOrder: builder.mutation<{ success: boolean; data: OrderData }, string>({
       query: (id) => ({
         url: `/orders/${id}`,
@@ -144,6 +156,7 @@ export const {
   useGetOrderByNumberOrIdQuery,
   useCreateOrderMutation,
   useUpdateOrderStatusMutation,
+  useUpdateOrderAddressMutation,
   useDeleteOrderMutation,
 } = orderApi;
 
