@@ -22,6 +22,7 @@ export default function BestSalesSlider() {
   const offsetRef = useRef(0);
   // -1 = cards move left (default), +1 = cards move right
   const directionRef = useRef<-1 | 1>(-1);
+  const pointerDownRef = useRef(false);
   const dragStartX = useRef(0);
   const dragStartOffset = useRef(0);
   const hasDragged = useRef(false);
@@ -71,25 +72,29 @@ export default function BestSalesSlider() {
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!shouldSlide) return;
-    setIsDragging(true);
+    pointerDownRef.current = true;
     hasDragged.current = false;
     dragStartX.current = e.clientX;
     dragStartOffset.current = offsetRef.current;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore
-    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !trackRef.current) return;
+    if (!pointerDownRef.current || !trackRef.current) return;
     const dx = e.clientX - dragStartX.current;
-    if (Math.abs(dx) > 5) {
+    if (!hasDragged.current && Math.abs(dx) > 6) {
       hasDragged.current = true;
-      // Remember user's drag direction for continuous auto-scroll after release
-      directionRef.current = dx > 0 ? 1 : -1;
+      setIsDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
     }
+
+    if (!hasDragged.current) return;
+
+    // Remember user's drag direction for continuous auto-scroll after release
+    directionRef.current = dx > 0 ? 1 : -1;
 
     const oneSetWidth = trackRef.current.scrollWidth / 4;
     if (oneSetWidth > 0) {
@@ -102,8 +107,10 @@ export default function BestSalesSlider() {
   };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    setIsDragging(false);
+    pointerDownRef.current = false;
+    if (isDragging) {
+      setIsDragging(false);
+    }
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
