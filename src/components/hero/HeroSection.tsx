@@ -49,18 +49,26 @@ export default function HeroSection() {
   }, [hasMultipleSlides, nextSlide]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button, a")) {
+      dragStartX.current = null;
+      return;
+    }
     dragStartX.current = e.clientX;
     dragDeltaX.current = 0;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore if unsupported
-    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartX.current === null) return;
     dragDeltaX.current = e.clientX - dragStartX.current;
+    if (Math.abs(dragDeltaX.current) > 6) {
+      try {
+        if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore if unsupported
+      }
+    }
   };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -237,6 +245,7 @@ export default function HeroSection() {
             >
               <button
                 type="button"
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleBannerClick();
