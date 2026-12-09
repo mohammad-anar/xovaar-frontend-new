@@ -4,6 +4,13 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { FreeMode, Navigation, Thumbs } from "swiper/modules";
+import type { Swiper as SwiperType } from "swiper";
+import "swiper/css";
+import "swiper/css/free-mode";
+import "swiper/css/navigation";
+import "swiper/css/thumbs";
 import {
   ProductItem,
   useGetProductByIdQuery,
@@ -40,14 +47,18 @@ export default function ProductDetailsClient({ productId }: { productId: string 
         : [];
   const galleryImages = rawGallery.map((img) => getImageUrl(img)).filter(Boolean);
 
-  const [activeImage, setActiveImage] = useState(galleryImages[0]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
+  const mainSwiperRef = useRef<SwiperType | null>(null);
+  const activeImage = galleryImages[activeIndex] || galleryImages[0] || "";
   const [selectedSize, setSelectedSize] = useState<string>(
     product?.sizes?.[0] || "M"
   );
 
   useEffect(() => {
-    if (galleryImages.length > 0) {
-      setActiveImage(galleryImages[0]);
+    setActiveIndex(0);
+    if (mainSwiperRef.current && !mainSwiperRef.current.destroyed) {
+      mainSwiperRef.current.slideTo(0, 0);
     }
     if (product?.sizes && product?.sizes.length > 0) {
       if (!product?.sizes.includes(selectedSize)) {
@@ -208,12 +219,33 @@ export default function ProductDetailsClient({ productId }: { productId: string 
                 </span>
               </div>
 
-              {/* Base Image */}
-              <img
-                src={activeImage}
-                alt={product?.title}
-                className="w-full h-full object-cover object-top pointer-events-none"
-              />
+              {/* Main Swiper Gallery */}
+              <Swiper
+                onSwiper={(swiper) => {
+                  mainSwiperRef.current = swiper;
+                }}
+                onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+                speed={200}
+                spaceBetween={0}
+                navigation={galleryImages.length > 1}
+                thumbs={{
+                  swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
+                }}
+                modules={[FreeMode, Navigation, Thumbs]}
+                className="w-full h-full product-main-swiper"
+              >
+                {galleryImages.map((img, idx) => (
+                  <SwiperSlide key={`main-slide-${idx}`} className="w-full h-full">
+                    <img
+                      src={img}
+                      alt={`${product?.title} ${idx + 1}`}
+                      loading="eager"
+                      decoding="async"
+                      className="w-full h-full object-cover object-top pointer-events-none select-none"
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
 
               {/* Square Magnifier Lens Loupe - Exact 1-to-1 pixel zoom underneath cursor */}
               {lensPos.show && lensPos.width > 0 && (
@@ -255,31 +287,49 @@ export default function ProductDetailsClient({ productId }: { productId: string 
               </div>
             </div>
 
-            {/* Thumbnail Strip */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1 max-w-[448px] mx-auto lg:mx-0">
-              {galleryImages.map((img, idx) => {
-                const isActive = img === activeImage;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setActiveImage(img)}
-                    className={`relative w-16 sm:w-20 aspect-[4/5] rounded overflow-hidden border-2 transition-all cursor-pointer ${isActive
-                      ? "border-black shadow-md scale-102"
-                      : "border-neutral-200 opacity-70 hover:opacity-100"
-                      }`}
-                  >
-                    <Image
-                      src={img}
-                      alt={`Thumbnail ${idx + 1}`}
-                      fill
-                      unoptimized={img.startsWith("data:")}
-                      className="object-cover object-top"
-                    />
-                  </button>
-                );
-              })}
-            </div>
+            {/* Fast Swiper Thumbnail Strip */}
+            {galleryImages.length > 1 && (
+              <div className="pt-1 max-w-[448px] mx-auto lg:mx-0">
+                <Swiper
+                  onSwiper={setThumbsSwiper}
+                  spaceBetween={10}
+                  slidesPerView={Math.min(galleryImages.length, 5)}
+                  freeMode={true}
+                  watchSlidesProgress={true}
+                  modules={[FreeMode, Navigation, Thumbs]}
+                  className="product-thumbs-swiper"
+                >
+                  {galleryImages.map((img, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <SwiperSlide key={`thumb-${idx}`} className="!w-16 sm:!w-20">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveIndex(idx);
+                            mainSwiperRef.current?.slideTo(idx, 200);
+                          }}
+                          className={`relative w-full aspect-[4/5] rounded overflow-hidden border-2 transition-all duration-150 cursor-pointer block ${
+                            isActive
+                              ? "border-black shadow-md scale-[1.02]"
+                              : "border-neutral-200 opacity-70 hover:opacity-100"
+                          }`}
+                        >
+                          <Image
+                            src={img}
+                            alt={`Thumbnail ${idx + 1}`}
+                            fill
+                            sizes="80px"
+                            unoptimized={img.startsWith("data:")}
+                            className="object-cover object-top"
+                          />
+                        </button>
+                      </SwiperSlide>
+                    );
+                  })}
+                </Swiper>
+              </div>
+            )}
           </div>
 
           {/* Right Column: Title, Price, Size, Add to Cart, Details */}
