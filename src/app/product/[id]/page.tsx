@@ -145,8 +145,10 @@ export default function ProductPage({
         <ProductPageContent params={params} />
       </Suspense>
 
-      {/* Website Footer */}
-      <Footer />
+      {/* Website Footer (hidden on mobile view for product details) */}
+      <div className="hidden md:block">
+        <Footer />
+      </div>
 
       {/* Floating Chat Bubble */}
       <FloatingChat />
