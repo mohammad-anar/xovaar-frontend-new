@@ -212,11 +212,10 @@ export default function AdminOrdersPage() {
             <button
               key={tab}
               onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1.5 rounded-xs text-[11px] font-bold tracking-wider uppercase transition-colors shrink-0 cursor-pointer ${
-                statusFilter === tab
+              className={`px-3 py-1.5 rounded-xs text-[11px] font-bold tracking-wider uppercase transition-colors shrink-0 cursor-pointer ${statusFilter === tab
                   ? "bg-[#166534] text-white shadow-2xs"
                   : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-              }`}
+                }`}
             >
               {tab}
             </button>
@@ -229,47 +228,47 @@ export default function AdminOrdersPage() {
         <TableSkeleton rows={7} columns={6} hasThumbnails={false} />
       ) : (
         <div className="bg-white border border-neutral-200/90 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#faf6f2] text-neutral-600 uppercase tracking-wider text-[10px] font-bold border-b border-neutral-200">
-              <tr>
-                <th className="py-3.5 px-4">Order ID &amp; Date</th>
-                <th className="py-3.5 px-4">Customer Details</th>
-                <th className="py-3.5 px-4">Delivery Route</th>
-                <th className="py-3.5 px-4">Total Amount</th>
-                <th className="py-3.5 px-4">Status &amp; Action</th>
-                <th className="py-3.5 px-4 text-right">Receipt</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-100">
-              {filteredOrders.length === 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#faf6f2] text-neutral-600 uppercase tracking-wider text-[10px] font-bold border-b border-neutral-200">
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-neutral-400">
-                    <ShoppingBag size={32} className="mx-auto mb-2 opacity-40" />
-                    No orders found matching your filter criteria.
-                  </td>
+                  <th className="py-3.5 px-4">Order ID &amp; Date</th>
+                  <th className="py-3.5 px-4">Customer Details</th>
+                  <th className="py-3.5 px-4">Delivery Route</th>
+                  <th className="py-3.5 px-4">Total Amount</th>
+                  <th className="py-3.5 px-4">Status &amp; Action</th>
+                  <th className="py-3.5 px-4 text-right">Receipt</th>
                 </tr>
-              ) : (
-                filteredOrders.map((order) => (
-                  <tr
-                    key={order.id}
-                    className="hover:bg-neutral-50/70 transition-colors"
-                  >
-                    {/* Order ID & Date */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-extrabold text-neutral-900">
-                          {order.orderNumber || order.id}
-                        </span>
-                        {order.isManual && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
-                            MANUAL
+              </thead>
+              <tbody className="divide-y divide-neutral-100">
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-neutral-400">
+                      <ShoppingBag size={32} className="mx-auto mb-2 opacity-40" />
+                      No orders found matching your filter criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredOrders.map((order) => (
+                    <tr
+                      key={order.id}
+                      className="hover:bg-neutral-50/70 transition-colors"
+                    >
+                      {/* Order ID & Date */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-extrabold text-neutral-900">
+                            {order.orderNumber || order.id}
                           </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-neutral-400 mt-0.5">
-                        {order?.createdAt
-                          ? new Date(order.createdAt).toLocaleString("en-BD", {
+                          {order.isManual && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
+                              MANUAL
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-neutral-400 mt-0.5">
+                          {order?.createdAt
+                            ? new Date(order.createdAt).toLocaleString("en-BD", {
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
@@ -277,102 +276,102 @@ export default function AdminOrdersPage() {
                               minute: "2-digit",
                               hour12: true,
                             })
-                          : "—"}
-                      </div>
-                    </td>
+                            : "—"}
+                        </div>
+                      </td>
 
-                    {/* Customer Info */}
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-neutral-900">
-                        {order.customerName}
-                      </div>
-                      <div className="text-[11px] text-neutral-600 font-medium">
-                        {order.phoneNumber}
-                      </div>
-                    </td>
+                      {/* Customer Info */}
+                      <td className="py-3.5 px-4">
+                        <div className="font-bold text-neutral-900">
+                          {order.customerName}
+                        </div>
+                        <div className="text-[11px] text-neutral-600 font-medium">
+                          {order.phoneNumber}
+                        </div>
+                      </td>
 
-                    {/* Delivery Route */}
-                    <td className="py-3.5 px-4">
-                      <span className="font-semibold text-neutral-800 block">
-                        {order.deliveryType === "inside"
-                          ? "Inside Dhaka (৳ 70)"
-                          : "Outside Dhaka (৳ 130)"}
-                      </span>
-                      <span className="text-[10px] text-neutral-400 line-clamp-1">
-                        {order.deliveryAddress}
-                      </span>
-                    </td>
+                      {/* Delivery Route */}
+                      <td className="py-3.5 px-4">
+                        <span className="font-semibold text-neutral-800 block">
+                          {order.deliveryType === "inside"
+                            ? "Inside Dhaka (৳ 70)"
+                            : "Outside Dhaka (৳ 130)"}
+                        </span>
+                        <span className="text-[10px] text-neutral-400 line-clamp-1">
+                          {order.deliveryAddress}
+                        </span>
+                      </td>
 
-                    {/* Total Amount */}
-                    <td className="py-3.5 px-4">
-                      <div className="font-extrabold text-neutral-900">
-                        ৳ {order?.total?.toLocaleString()}
-                      </div>
-                      <div className="text-[10px] text-neutral-400 uppercase">
-                        {order?.paymentMethod || "—"}
-                      </div>
-                    </td>
+                      {/* Total Amount */}
+                      <td className="py-3.5 px-4">
+                        <div className="font-extrabold text-neutral-900">
+                          ৳ {order?.total?.toLocaleString()}
+                        </div>
+                        <div className="text-[10px] text-neutral-400 uppercase">
+                          {order?.paymentMethod || "—"}
+                        </div>
+                      </td>
 
-                    {/* Status Dropdown */}
-                    <td className="py-3.5 px-4">
-                      <select
-                        value={order.status}
-                        onChange={(e: any) =>
-                          handleStatusChange(order.id, e.target.value)
-                        }
-                        className={`text-[11px] font-bold px-2 py-1 rounded border focus:outline-none cursor-pointer ${getStatusBadge(
-                          order.status
-                        )}`}
-                      >
-                        <option value="PENDING">PENDING</option>
-                        <option value="HOLD">HOLD</option>
-                        <option value="CONFIRMED">CONFIRMED</option>
-                        <option value="MANUAL">MANUAL</option>
-                        <option value="PROCESSING">PROCESSING</option>
-                        <option value="SHIPPED">SHIPPED</option>
-                        <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
-                        <option value="DELIVERED">DELIVERED</option>
-                        <option value="CANCELED">CANCELED</option>
-                        <option value="RETURNED">RETURNED</option>
-                      </select>
-                    </td>
-
-                    {/* Action */}
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => setSelectedOrder(order)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-700 hover:text-black bg-neutral-100 hover:bg-neutral-200 px-2.5 py-1.5 rounded transition-colors cursor-pointer"
-                          title="View order details"
+                      {/* Status Dropdown */}
+                      <td className="py-3.5 px-4">
+                        <select
+                          value={order.status}
+                          onChange={(e: any) =>
+                            handleStatusChange(order.id, e.target.value)
+                          }
+                          className={`text-[11px] font-bold px-2 py-1 rounded border focus:outline-none cursor-pointer ${getStatusBadge(
+                            order.status
+                          )}`}
                         >
-                          <Eye size={12} />
-                          <span>View</span>
-                        </button>
-                        <button
-                          onClick={() => setInvoiceOrder(order)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#166534] hover:text-[#14532d] bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] px-2.5 py-1.5 rounded transition-colors cursor-pointer"
-                          title="Print 1-Page Customer Invoice"
-                        >
-                          <Printer size={12} />
-                          <span>Print</span>
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(order)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1.5 rounded transition-colors cursor-pointer"
-                          title="Delete order"
-                        >
-                          <Trash2 size={12} />
-                          <span>Delete</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                          <option value="PENDING">PENDING</option>
+                          <option value="HOLD">HOLD</option>
+                          <option value="CONFIRMED">CONFIRMED</option>
+                          <option value="MANUAL">MANUAL</option>
+                          <option value="PROCESSING">PROCESSING</option>
+                          <option value="SHIPPED">SHIPPED</option>
+                          <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+                          <option value="DELIVERED">DELIVERED</option>
+                          <option value="CANCELED">CANCELED</option>
+                          <option value="RETURNED">RETURNED</option>
+                        </select>
+                      </td>
+
+                      {/* Action */}
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => setSelectedOrder(order)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-700 hover:text-black bg-neutral-100 hover:bg-neutral-200 px-2.5 py-1.5 rounded transition-colors cursor-pointer"
+                            title="View order details"
+                          >
+                            <Eye size={12} />
+                            <span>View</span>
+                          </button>
+                          <button
+                            onClick={() => setInvoiceOrder(order)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#166534] hover:text-[#14532d] bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] px-2.5 py-1.5 rounded transition-colors cursor-pointer"
+                            title="Print 1-Page Customer Invoice"
+                          >
+                            <Printer size={12} />
+                            <span>Print</span>
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget(order)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1.5 rounded transition-colors cursor-pointer"
+                            title="Delete order"
+                          >
+                            <Trash2 size={12} />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
       )}
 
       {/* Order Details Modal */}
@@ -505,11 +504,10 @@ export default function AdminOrdersPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-neutral-600">Manual Order:</span>
                   <span
-                    className={`px-2 py-0.5 text-[10px] font-black uppercase rounded border ${
-                      selectedOrder.isManual
+                    className={`px-2 py-0.5 text-[10px] font-black uppercase rounded border ${selectedOrder.isManual
                         ? "bg-purple-600 text-white border-purple-700 shadow-2xs"
                         : "bg-neutral-100 text-neutral-600 border-neutral-300"
-                    }`}
+                      }`}
                   >
                     {selectedOrder.isManual ? "✓ YES (MANUAL ORDER)" : "NO (REGULAR ORDER)"}
                   </span>
